@@ -4,7 +4,7 @@
 
 - Node 24 simulated all 320 session views across 40 units, including optional sessions. Verified 1,312 distinct Finnish vocabulary entries, 162 core phrases, all unit routes, 5–7 hour budgets, quizzes and card reviews.
 - Seven papers were exercised programmatically, including 294 distinct comprehension question stems and 98 different passages separate from study texts. Tested every timed section, two-play limits, 21 writing tasks, 56 speaking tasks with 112 turns, human review criteria, retries, evidence limits and duplicate paper handling across devices. These are software tests with synthetic answers.
-- Rebuilt and ran the portable HTML in a simulated browser environment. Covered backup import, conflicts, re-import, undo, invalid data, missing voices, denied microphone and 24 simulated offline routes.
+- Rebuilt and ran the portable HTML in a simulated browser environment. Covered backup import, conflicts, re-import, undo, invalid data, missing voices, denied microphone and 33 simulated offline cache entries in the Pages build.
 - Verified that the visible step durations sum to the planned time in all 320 session views. Chrome preview also confirmed the first visit, step headings and partner buttons.
 - Node ran all 40 listening scripts, hidden-text handover, first and second replies, day transitions, retry after a missed follow-up, text fallback, backup round trips and practice score separation. Simulated six sound decisions and 24 object prompts. Confirmed an assisted first attempt cannot become an unassisted first answer through a later retry.
 - Chrome preview covered Today and Practice, the partner-only script, hiding it again, the transcript comparison, the sound length choices and the grammar input. These tests check presentation and logic. They do not measure Finnish speech quality.
@@ -40,3 +40,7 @@ NODE_PATH="$TOOLS/node_modules" node tests/browser.cjs --webkit
 The test server listens on loopback under a project subdirectory. Chromium and WebKit run at 1280 and 390 CSS pixels. Both cover onboarding, reload, navigation and partner practice. Chromium also checks offline reload and a waiting update during a lesson and timed paper. WebKit on Linux is a useful check, but physical Safari tests still matter. Run these on a clean profile with test data.
 
 To verify a deployed version manually, run `node scripts/smoke.cjs https://YOUR-USERNAME.github.io/puhutaan/ "$(git rev-parse HEAD)"` from the published commit.
+
+## Saved profiles and tabs
+
+The check script runs tests/placement.cjs with synthetic saves. It checks recovery, preserved work, nine destinations, resuming a check and returning to Today. The browser suite opens each tab under a project path, reloads it and returns to Today. It also checks Back and Forward. After deployment scripts/smoke.cjs verifies the build ID on all eight routes.

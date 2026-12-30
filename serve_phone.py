@@ -7,7 +7,7 @@ import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-HTML = pathlib.Path(__file__).with_name("Puhutaan-v2.4.0.html")
+HTML = pathlib.Path(__file__).with_name("Puhutaan-v2.5.0.html")
 PORT = 8787
 PRIVATE = tuple(map(ipaddress.ip_network, ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]))
 

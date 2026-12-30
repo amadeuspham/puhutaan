@@ -6,7 +6,7 @@ const doc={getElementById(k){return nodes[k]??={innerHTML:'',value:'',checked:fa
 const box=vm.createContext({document:doc,window:{addEventListener(){},scrollTo(){}},location:{protocol:'file:'},scrollTo(){},confirm:()=>true,localStorage:{getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=v,removeItem:k=>delete mem[k]},setTimeout:()=>0,clearTimeout(){},setInterval:()=>0,clearInterval(){},URL,console});
 const evaluate=x=>vm.runInContext(x,box);
 (async()=>{
- const portable=load('Puhutaan-v2.4.0.html');
+ const portable=load('Puhutaan-v2.5.0.html');
  for(const m of portable.matchAll(/<script>([\s\S]*?)<\/script>/g))evaluate(m[1]);
  assert.ok(nodes.app.innerHTML.includes('Start level check'));
  const old={format:'puhutaanFI-v1',state:{unit:4,h:7,path:1,done:{'1-1':true},fields:{foo:'Hei'},mine:[['Hello','Terve']],deck:{p0:{i:0,day:20500}},logs:[]}};
@@ -22,13 +22,22 @@ const evaluate=x=>vm.runInContext(x,box);
  evaluate("say('Hei')");assert.ok(nodes.toast.textContent.includes('Finnish voice'));
  box.navigator={mediaDevices:{getUserMedia:()=>Promise.reject(Error())}};box.window.MediaRecorder=function(){};doc.querySelector=()=>null;
  await evaluate("startRec('denied')");assert.ok(nodes.toast.textContent.includes('Microphone unavailable'));
+ const built=process.argv.includes('--pages'),dir=built?'_site/':'dist/';
  const scope='https://example.invalid/course/',cache=new Map(),events={};let waiting;
  class Request{constructor(p){this.url=new URL(p,scope).href}}
- let store={addAll:async reqs=>{for(let r of reqs)cache.set(r.url,load('dist/'+(r.url.slice(scope.length)||'index.html')))},match:r=>cache.get(r.url)};
+ let store={addAll:async reqs=>{for(let r of reqs)cache.set(r.url,load(dir+r.url.slice(scope.length)+(r.url.endsWith('/')?'index.html':'')))},match:r=>cache.get(r.url)};
  const worker={self:{registration:{scope},addEventListener:(k,fn)=>events[k]=fn,skipWaiting:async()=>{},clients:{claim(){}}},caches:{open:async()=>store,keys:async()=>[]},URL,Request,fetch:()=>Promise.reject(Error('offline'))};
- vm.runInNewContext(load('dist/sw.js'),worker);
+ vm.runInNewContext(load(dir+'sw.js'),worker);
  for(let k of ['install','activate']){events[k]({waitUntil:p=>waiting=p});await waiting}
- assert.ok(cache.size===24);for(let url of cache.keys()){events.fetch({request:{method:'GET',url},respondWith:p=>waiting=p});assert.ok((await waiting).length)}
+ assert.equal(cache.size,built?33:25);
+ if(built)for(const tab of ['today','learn','practice','review','exams','progress','civics','data']){
+  const url=scope+tab+'/';
+  assert.match(cache.get(url),/src="\.\.\/app.js"/);
+  waiting=null;
+  events.fetch({request:{mode:'navigate',method:'GET',url:url+'index.html?from=link'},respondWith:p=>waiting=p});
+  assert.equal(await waiting,cache.get(url));
+ }
+ for(let url of cache.keys()){events.fetch({request:{method:'GET',url},respondWith:p=>waiting=p});assert.ok((await waiting).length)}
  // Waiting updates must not interrupt practice or a timed section.
  evaluate("page=0;task=-1;s.papers=[];lessonRegistration={waiting:{}};showUpgrade()");
  assert.match(nodes.upgrade.innerHTML,/Update now/);

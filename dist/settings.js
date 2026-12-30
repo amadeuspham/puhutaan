@@ -75,7 +75,7 @@ async function registerLessons(){
  try{
   const service=navigator.serviceWorker;
   service.addEventListener('controllerchange',()=>{if(applying&&safeToRefresh())location.reload();else{applying=false;showUpgrade()}});
-  const reg=lessonRegistration=await service.register('./sw.js',{updateViaCache:'none'});
+  const reg=lessonRegistration=await service.register(new URL('sw.js',webRoot).href,{scope:webRoot.href,updateViaCache:'none'});
   function watch(w){
    if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')showUpgrade()});
    showUpgrade()

@@ -13,7 +13,7 @@ node portability.cjs
 python3 -B check_phone.py
 ```
 
-Open Puhutaan-v2.4.0.html in a browser to inspect the portable version. For local PWA development serve dist at localhost from a loopback-only static server. Use an HTTPS origin on the phone for recording and installation. Preserve the relative file paths, JavaScript MIME types, manifest and service-worker scope. Do not serve the archive root.
+Open Puhutaan-v2.5.0.html in a browser to inspect the portable version. For local PWA development serve dist at localhost from a loopback-only static server. Use an HTTPS origin on the phone for recording and installation. Preserve the relative file paths, JavaScript MIME types, manifest and service-worker scope. Do not serve the archive root.
 
 ## Source map
 
@@ -55,3 +55,9 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for the public workflow. The handwritten sour
 settings.js owns the optional local plan and the update notification. Name, goal, target year and partner preference use puhutaan-plan-v1. They stay separate from the progress export. Weekly hours still use the existing course state. Scripts execute in order with app.js last. Keep caches scoped to the registration URL. The install step fills the new cache before activation. A waiting worker accepts a user request on Today, checks for other tabs and avoids interrupting active work.
 
 The optional Mac helper serves the standalone file on a trusted home network. Run `python3 serve_phone.py` and open its temporary address in iPhone Safari. HTTP is unencrypted and anyone on that network with the link can see the course. Press Control+C to stop it. Use HTTPS for recording and installation.
+
+## Placement and navigation
+
+dist/placement.js reads first attempts and check-ins. Starter ratings of at least 1 each and a mean of 1.25 suggest Unit 05. A mean of 2 plus at least 3 independent correct answers in each four-item section suggests Unit 09. Below 2 correct in either complete section suggests Unit 01. Only a sole starter log without prior unit activity can move the learner automatically. The extended check searches nine blocks. It requires five of six skills, including reading and listening and at least 2/3 for both productive tasks. Recheck after 14 days or check-ins on three different units. Keep the routeDraft, Route check events, starterPlaced and openedUnit fields stable.
+
+app.js resolves paths from the script URL. Keep the tab names aligned with scripts/build.cjs and scripts/smoke.cjs. Run node scripts/build.cjs and serve _site locally to exercise the Pages paths.

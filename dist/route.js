@@ -30,7 +30,7 @@ function course(){
  const active=track||levelOf(s.unit);
  return head('Your course · 5–7 hours a week','Finnish for daily life','Pick a situation you’d like to handle in Finnish. Each unit takes about a week at 5–7 hours.')+
  `<div class="row" style="margin-bottom:18px">${['A1','A2','B1','All'].map(l=>b(l==='All'?'All units':l+' · '+route.filter(i=>levelOf(i)===l).length,"track='"+l+"';render()",l===active?'':'line')).join('')}</div>
- <section class="card mint"><h3>Can you skip ahead?</h3>Already know this topic? Try session 6 without notes. If you can still answer when your partner changes the plan, move on.</section>
+ ${placementCard(true)||'<section class="card mint"><h3>Where should I start?</h3>Use the level check in Today or choose any unit below.</section>'}
  ${blocks.filter(([l])=>l===active||active==='All').map(([l,title,ids,goal])=>`<section class="card"><span class="eyebrow">${l} · Units ${blockRange(ids)}</span><h2>${title}</h2><p>${goal}</p><div class="tabs">${ids.map(i=>{let m=units[i];return `<button class="unit ${s.unit===i?'active':''}" onclick="choose(${i})"><span class="eyebrow">${no(i)} · ${m.fi}</span><b>${m.title}</b><small>${m.speak}</small><small>${sessions.slice(0,6).filter((_,a)=>s.done[i+'-'+a]).length} / 6 core sessions</small></button>`}).join('')}</div></section>`).join('')}
  <section class="card"><h2>From practice to exam day</h2><p>Once you can handle new B1 tasks, use one unopened mock instead of regular sessions that week. Spend the remaining time on feedback and one new version of your weakest task. Keep three papers for final checks on different days, with an independent reviewer.</p>${b('See exam practice','go(6)','soft')}</section>`
 }
@@ -45,7 +45,7 @@ function tipsContent(){
  return `<div class="row apart tipsTitle"><span class="eyebrow">Puhutaan · Quick guide</span>${b('Close','document.getElementById(\'tips\').close()','line mini')}</div>
  <h2 id="tipsName">How to use Puhutaan</h2>
  ${page===6&&currentPaper()?.end&&examView==='paper'?'<p class="callout">Your exam timer is still running.</p>':''}
- <p>Start in <b>Today</b>. Give your first answer aloud before reading any examples. A rough sentence is enough.</p>
+ <p>Already did the level check? Open <b>Progress</b> to see your suggested unit. Use <b>Check my level</b> for a closer look. You can pick any unit in <b>Learn</b>.</p><p>Start in <b>Today</b>. Give your first answer aloud before reading any examples. A rough sentence is enough.</p>
  <div class="message"><b>Two-minute warm-up</b><p lang="fi">Nähdäänkö huomenna kuudelta?</p>
  You’re working at six. Tell your friend why you can’t make it and suggest another time and place. What if that doesn’t work either?
  ${more('See one way to say it','<p lang="fi">Olen kuudelta vielä töissä. Tavataanko seitsemältä kirjastolla? Sopiiko se sinulle?</p>Try again with a different time and reason.')}</div>

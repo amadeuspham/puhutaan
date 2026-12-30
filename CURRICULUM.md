@@ -46,3 +46,9 @@ The app offers seven original practice papers. Each has 21 reading items and two
 Use weekly and monthly quizzes early. When fresh B1 situations are manageable, spend a mock week on a single paper. For a five-hour week use 175 minutes for the paper, 60 for feedback, 45 to repair the weakest task and 20 for delayed recall. Use up to four papers for rehearsal. Keep three unopened for final checks. A retry or an assisted paper is practice. Work on different days. The internal target is three consistent results for the same accepted pair, 80% in relevant objective comprehension sections, a reader for listening evidence, and a complete human rubric with an example for speaking or writing. At least one relevant review should come from someone less familiar with the learner. The ratings are learning signals. They are not validated pass probabilities. If a set goes badly, use new material after remediation. More fresh sets may be necessary.
 
 For Civic knowledge, the included lessons are introductory reading and vocabulary. Check Migri for the definitive syllabus and rules before relying on them.
+
+## Finding the right level
+
+Your eight quiz answers and four ratings help choose Unit 01, 05 or 09. If you have already started a unit, you can keep working on it. Look in Progress to see the suggestion. Skipped sessions stay open.
+
+For a closer look, choose **Check my level**. Try each task once without help. Say your answer before rating it. Ask your partner which details they understood. The questions get easier or harder after each set. Choose the suggested unit or pick any unit in Learn. You can return to Progress for a quick review or a fresh check. This estimates where to study. It cannot predict an exam result.

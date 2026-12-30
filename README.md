@@ -6,7 +6,7 @@ Practise Finnish in 40 units from A1 to B1. Listen to everyday speech, work on b
 
 ## Run on your Mac
 
-Open `Puhutaan-v2.4.0.html` in a browser to use the standalone app. For the installable version, use Node.js 22+ and Python 3.9+ from the project root.
+Open `Puhutaan-v2.5.0.html` in a browser to use the standalone app. For the installable version, use Node.js 22+ and Python 3.9+ from the project root.
 
 ```sh
 sh scripts/check.sh
@@ -29,3 +29,9 @@ GitHub Actions runs browser checks before deployment. See [TESTS.md](TESTS.md) t
 The repository, examples, exam questions and answer keys are public. Keep personal notes, recordings and progress exports outside this folder. The app stores study data locally and provides [manual backups](BACKUP.md). A hosting provider can log requests. Other pages you host on the same origin can share browser storage. Use a trusted origin and fictional details in exercises.
 
 See [the syllabus](CURRICULUM.md) and [sources](SOURCES.md). This independent learning tool cannot certify a YKI grade. Check official guidance before booking a test.
+
+## Where to start
+
+Open **Progress → Check my level** after your starter tasks to see which unit to try next. See [How to study](CURRICULUM.md) for the details. Each tab has its own bookmark on GitHub Pages. The portable edition uses links like `#today`.
+
+The source is available under the [MIT licence](LICENSE).

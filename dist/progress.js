@@ -5,11 +5,14 @@ function recommend(){
  let failed=[...misses(),...repeatDue()],latest=s.logs[0],revs=due().filter(([k])=>s.deck[k]);
  let title='Listen and reply',desc='Listen to a short message and try to answer before you read it. Tomorrow you’ll get a different question.',action='startExchange()',label='Start listening';
  if(failed.length){title='Try '+failed[0].kind.toLowerCase()+' again';desc=failed.length+' review '+(failed.length===1?'item.':'items.')+' Try without hints before looking back.';action='mistakes()';label='Try again'}
+ else if(s.logs.length&&unitStatus().met&&blockOf(s.unit)<8&&!activeCheck()){title='Ready for a shortcut?';desc='Try six tasks from this group. If they go well, move straight to the next group.';action='startPlacement('+blockOf(s.unit)+')';label='Try six tasks'}
  else if(revs.length){title='Review your cards';desc=revs.length+' cards are ready. See how many you remember.';action='go(2)';label='Review due cards'}
  else if(latest){let i=latest.a.indexOf(Math.min(...latest.a));title='Focus on '+skills[i].toLowerCase();desc=fix[i];action=['launch(12)','launch(5)','go(0,3)','startExchange()'][i];label='Practise now'}
  return `<section class="focusPanel"><span class="eyebrow">Suggested next · 10 min</span><h3>${title}</h3><p>${desc}</p>${b(label,action,'mini')}</section>`
 }
 function diagnosticPanel(){
+ const saved=starterEvidence();
+ if(saved.count===8)return '<section class="card mint"><h2>Starter quiz saved</h2><p>'+saved.summary+'. '+(s.logs.length?'Your first answers still count.':'Next, try the four tasks and save your ratings.')+'</p>'+more('Quiz options',b('Practise again','diagnostic()','line')+'<p>Repeating these questions won’t raise your placement.</p>')+'</section>';
  return `<div class="card mint"><h2>Start with eight questions</h2><p>Read or listen, then pick an answer. At the end, tap <b>Finish all four skills</b> to come back here.</p>${['Read','Listen'].map(x=>{let a=earliest(s.events.filter(e=>e.kind==='Starter '+x));return a.length?`<p>${x} · ${byResult(a)}/${a.length} first tries · ${a.filter(e=>e.assisted).length} assisted</p>`:''}).join('')}${b('Start quiz','diagnostic()')}</div>`
 }
 function progress(){
@@ -17,7 +20,7 @@ function progress(){
  let days=Array.from({length:7},(_,i)=>today()-6+i),n=days.map(d=>s.events.filter(e=>e.day===d).length);
  let weak=misses();
  return head('Progress','How your Finnish is changing','See what you got right the first time and what you still remember a few days later.')+`<div class="row">${b('Log a check-in','go(8);jump()')}${b('Placement tasks','go(8)','line')}${b('Data & backup','go(7)','line')}</div>
- <div class="tiles">${tile(percent(byResult(first),first.length),first.length+' first tries without help')}${tile(percent(byResult(delayed),delayed.length),delayed.length+' cards reviewed on a later day')}${tile(weak.length,'Questions to try again')}</div>
+ ${placementCard(true)}<div class="tiles">${tile(percent(byResult(first),first.length),first.length+' first tries without help')}${tile(percent(byResult(delayed),delayed.length),delayed.length+' cards reviewed on a later day')}${tile(weak.length,'Questions to try again')}</div>
  <div class="grid"><article><section class="card"><h2>Last seven days</h2><p>Number of answers, reviews and partner assessments</p><div class="dash">${days.map((d,i)=>`<div style="height:${Math.max(3,90*n[i]/Math.max(...n,1))}px"><small style="bottom:100%">${n[i]}</small><small>${new Date(d*86400000).toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'})}</small></div>`).join('')}</div></section>
  <section class="card"><h2>First attempts</h2>${drillModes.slice(0,10).map((k,i)=>{let a=first.filter(e=>e.kind===k);return `<div class="listrow"><div class="row apart"><span>${k}</span><small>${byResult(a)}/${a.length} · ${percent(byResult(a),a.length)}</small>${b('Practise','launch('+i+')','soft mini')}</div>${meter(byResult(a),a.length)}</div>`}).join('')}
  <p class="muted">Some questions only accept one wording. If yours seems right, ask your partner. Your mock results are under Exams.</p></section>
@@ -67,9 +70,13 @@ function unitStatus(){
 }
 function unitPanel(){
  const {quiz,good,fixups,scores,met}=unitStatus();
- return `<section class="card"><span class="eyebrow">Unit checkpoint</span><h3>${met?'Try the next challenge':'Before you move on'}</h3>
+ const k=blockOf(s.unit),next=route[route.indexOf(s.unit)+1];
+ const recent=s.events.filter(e=>e.unit===s.unit&&drillModes.slice(0,10).includes(e.kind)&&!e.assisted).slice(-12);
+ const ready=!!(good&&(met||recent.length>=8&&byResult(recent)/recent.length>=.85)&&!fixups.length);
+ const speed=ready&&next!==undefined?'<p>You handled the main task on your own. Try the next unit'+(k<8?' or check whether you can skip the rest of this group.':'.')+'</p>'+b('Continue to '+no(next),'choose('+next+')')+(k<8?' '+b('Test out of units '+blockRange(blocks[k][2]),'startPlacement('+k+')','soft'):''):'';
+ return `<section class="card"><span class="eyebrow">Unit checkpoint</span><h3>${ready?'Ready to move ahead':'Before you move on'}</h3>${speed}
  <p>${quiz.length?byResult(quiz)+' / '+quiz.length+' on first tries.':'Answer at least eight different questions in Practice.'} ${scores?'Practice target met.':'Aim for 8 out of 10. You can also try a new B1 task.'}</p>
- <p>${good?'You managed both skills on your last check.':'Try session 6 without help, then rate both skills.'}</p>${fixups.length?b('Revisit '+fixups.length+' mistakes','mistakes()','soft mini'):b('Weekly quiz','launch(10)','soft mini')} ${b('Check-in','go(8);jump()','line mini')}</section>`
+ <p>${good?'You managed both skills on your last check.':'Try session 6 without help, then rate both skills.'}</p>${fixups.length?b('Revisit '+fixups.length+' mistakes',"page=5;startRound(unitStatus().fixups,'Unit review')",'soft mini'):b('Weekly quiz','launch(10)','soft mini')} ${b('Check-in','go(8);jump()','line mini')}</section>`
 }
 function suggestMove(){if(unitStatus().met||confirm('You still have a few things to practise. Start the next unit anyway? You can come back here later.'))choose(route[route.indexOf(s.unit)+1]??s.unit)}
 

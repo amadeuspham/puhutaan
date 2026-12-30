@@ -14,3 +14,7 @@ Export both before combining. Completed tasks combine. The receiving device keep
 ## Missing progress
 
 Check whether you changed browser profile, file location, network address, site or Home Screen copy. Try the original one and export any work you find. Browser data can be evicted. Avoid private browsing and keep a copy of the JSON. Backups contain personal text. You can develop from the source ZIP without sharing an answer file.
+
+## Your previous level check
+
+Export your progress before updating if the app shows your work. If it looks empty unexpectedly, leave site data intact and avoid importing an empty backup. Close all copies and reopen the same app online after deployment. The app can repair earlier starter or civics answers missing a unit number. A copy of the previous save is available under **Data → Download earlier backup** when the app has made one. Store any downloaded copies outside the repository. Deleted browser data requires a separate backup.

@@ -1,7 +1,7 @@
 // The deployment builder fingerprints the complete web root for each build.
 const prefix='puhutaan:'+self.registration.scope+':';
-const release=prefix+'2.4.0-local';
-const pages=['./','./index.html','./style.css','./app.webmanifest','./icon-192.png','./icon-512.png','./icon.svg',...['app','audio','trainer','progress','exams','course','drills','vocabulary','mocks','expansion','workbook','extraDE','extraFG','route','dialogue','conversation','settings'].map(x=>'./'+x+'.js')];
+const release=prefix+'2.5.0-local';
+const pages=['./','./index.html','./style.css','./app.webmanifest','./icon-192.png','./icon-512.png','./icon.svg',...['app','audio','trainer','progress','exams','course','drills','vocabulary','mocks','expansion','workbook','extraDE','extraFG','route','dialogue','conversation','settings','placement'].map(x=>'./'+x+'.js')];
 const known=new Set(pages.map(x=>new URL(x,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(release);
@@ -19,9 +19,18 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  await self.clients.claim()
 })()));
 self.addEventListener('fetch',e=>{
- if(e.request.method!=='GET'||!known.has(e.request.url))return;
+ if(e.request.method!=='GET')return;
+ const url=new URL(e.request.url);
+ if(e.request.mode==='navigate'){
+  url.search='';url.hash='';
+  if(!url.pathname.endsWith('/')&&known.has(url.href+'/')){
+   e.respondWith(Response.redirect(url.href+'/',302));return
+  }
+  if(url.pathname.endsWith('/index.html'))url.pathname=url.pathname.slice(0,-10)
+ }
+ if(!known.has(url.href))return;
  e.respondWith((async()=>{
-  const cached=await (await caches.open(release)).match(e.request,{ignoreVary:true});
+  const cached=await (await caches.open(release)).match(url.href===e.request.url?e.request:new Request(url.href),{ignoreVary:true});
   return cached||fetch(e.request)
  })())
 });

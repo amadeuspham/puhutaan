@@ -79,7 +79,7 @@ function answer(x){
  if(run.end&&Date.now()>=run.end){run.expired=true;render();return}
  let ok=q.correct.some(v=>norm(x)===norm(v));run.given=x;run.ok=ok;
  run.results.push({q,ok,x});if(ok)run.correct++;
- record(q.kind,q.code,ok,{unit:q.i,batch:run.label,assisted:!!run.help});render()
+ record(q.kind,q.code,ok,{unit:q.i??s.unit,batch:run.label,assisted:!!run.help});render()
 }
 function nextItem(){run.n++;run.given=null;run.picked=[];run.help=false;render();scrollTo(0,0)}
 function roundPage(){

@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'..');
 const version=fs.readFileSync(path.join(root,'VERSION'),'utf8').trim();
 const allow=new Set([
  ...require('./build.cjs').map(f=>'dist/'+f),
- ...('.gitignore README.md START-HERE.md AGENTS.md BACKUP.md CURRICULUM.md DEPLOYMENT.md LICENSE PROJECT.md SOURCES.md TESTS.md VERSION Start-iPhone.command serve_phone.py check_phone.py contrast.cjs verify.cjs portability.cjs standalone.cjs scripts/build.cjs scripts/publish.sh scripts/privacy.cjs scripts/check.sh scripts/smoke.cjs tests/browser.cjs .github/workflows/pages.yml').split(' '),
+ ...('.gitignore README.md START-HERE.md AGENTS.md BACKUP.md CURRICULUM.md DEPLOYMENT.md LICENSE PROJECT.md SOURCES.md TESTS.md VERSION Start-iPhone.command serve_phone.py check_phone.py contrast.cjs verify.cjs portability.cjs standalone.cjs scripts/build.cjs scripts/publish.sh scripts/privacy.cjs scripts/check.sh scripts/smoke.cjs tests/browser.cjs tests/placement.cjs .github/workflows/pages.yml').split(' '),
  'Puhutaan-v'+version+'.html'
 ]);
 if(process.env.GITHUB_ACTIONS==='true'){

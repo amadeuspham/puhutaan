@@ -18,6 +18,10 @@ async function get(path){
    const id=stamp.trim();
    assert(id.includes('-'+sha.slice(0,12)+'-')&&html.includes(id)&&sw.includes(id),'Waiting for the deployed commit');
    assert(app.includes('function init()')&&JSON.parse(manifest).start_url==='./');
+   await Promise.all(['today','learn','practice','review','exams','progress','civics','data'].map(async tab=>{
+    const route=await get(tab+'/');
+    assert(route.includes(id)&&route.includes('src="../app.js"'),tab+' is out of date')
+   }));
    console.log('Verified',id,base.href);return
   }catch(e){if(i===23)throw e;console.log(e.message);await new Promise(r=>setTimeout(r,10000))}
  }
