@@ -32,7 +32,7 @@ function applyStarter(){
  if(s.unit!==route[0]||s.openedUnit||s.logs.length!==1||log.kind!==1||
     Object.values(s.done).some(Boolean)||s.papers.length||s.mine.length||Object.keys(s.deck).length||
     Object.keys(s.fields).some(x=>!/^first|^pref$/.test(x))||
-    s.events.some(e=>!e.kind.startsWith('Starter ')))return;
+    s.events.some(e=>!resourceEvent(e)&&!e.kind.startsWith('Starter ')))return;
  s.unit=firstIn(k)
 }
 function routeResults(){
@@ -80,7 +80,7 @@ function placementCard(full){
  const needed=routeResults().filter(e=>e.group===latest?.group&&!e.ok).at(-1);
  const reasons=base.log?(base.count?base.summary+'. ':'')+'Your ratings were '+skills.map((n,j)=>n.toLowerCase()+' '+base.log.a[j]+'/3').join(', ')+'.':'';
  let profile=planSkills(base).map(([skill,value,weak])=>`<div class="row apart listrow"><b>${skill}</b><span>${value}</span></div>`).join('');
- const details=`<p>${reasons}</p>${profile}<p class="muted">These are practice estimates. You rate speaking and writing yourself. The starter check can suggest Units 1, 5 or 9. Try the longer check to reach A2 or B1.</p>`;
+ const details=`<p>${reasons}</p>${profile}<p class="muted">You rate your own speaking and writing. The starter check suggests Unit 1, 5 or 9. To try harder tasks, choose Check my level.</p>`;
  const past=routeResults();
  const history=past.slice(-12).reverse().map(e=>{
   const reply=s.fields['placement-'+e.group+'-'+e.band];
@@ -154,8 +154,8 @@ function placementPage(){
   content=`<h2>${routeSkills[j]}</h2>${task}<p class="fi">${E(q.prompt)}</p>${controls}${b('I’m not sure','probeMark(0)','plain')}`
  }else{
   const speaking=j===4;
-  content=`<h2>${speaking?'Say it in Finnish':'Write a short message'}</h2><p>${E(speaking?m.speak:m.write)}</p>
-  ${speaking?'<p>Speak for about 30 seconds. Ask a partner to change one detail, or try a second answer yourself.</p>':'<label>Your reply in Finnish<textarea lang="fi" oninput="s.routeDraft.draft=this.value;save()">'+E(d.draft)+'</textarea></label>'}
+  content=`<h2>${speaking?'Say it in Finnish':'Write a short message'}</h2><p>${E(speaking?m.speak:m.write)}</p>${!speaking&&[19,27,34].includes(route.indexOf(unit)+1)?'<p class="message" lang="fi">'+E(m.read)+'</p>':''}
+  ${speaking?'<p>Say it aloud. Then change one detail and try again.</p>':'<label>Your reply in Finnish<textarea lang="fi" oninput="s.routeDraft.draft=this.value;save()">'+E(d.draft)+'</textarea></label>'}
   <p>How much could someone understand without guessing?</p>
   ${rubric.map((r,n)=>b(E(r),'probeMark('+n+')','answer choice')).join('')}`
  }

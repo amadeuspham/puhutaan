@@ -13,3 +13,7 @@ In Safari on iPhone, use **Share → Add to Home Screen** on the HTTPS site. On 
 Progress stays in the current browser. Use **Data → Export progress** before changing devices and save recordings separately. See [BACKUP.md](BACKUP.md). Keep full exam papers unopened until you are ready for a timed attempt.
 
 For publishing instructions, see [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## Try a short activity
+
+In **Today**, look for the suggested skill. Open the link, try the task and return to **Save my result**. You can choose how it went or enter a score if the site gave you one. For a different activity, tap **Resources**. Only open a mock exam when you want to take it.

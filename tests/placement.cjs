@@ -119,3 +119,53 @@ console.log('PASS · return to Today across saved profiles and quiz-only resume'
  assert.match(fail("$('importerr').textContent"),/enough room/);assert.equal(fail('s.h'),5);
  console.log('PASS · all focus options, legacy recovery, duplicate import, file errors and storage limits')
 })().catch(err=>{console.error(err);process.exitCode=1});
+
+// Resource discovery must not change placement or count as a mock or a lesson.
+const activities={},linksRun=boot(activities);
+linksRun(`
+assert.equal(unitLinks.size,40);
+const listed=new Set();
+for(const i of route){
+ browseUnit=i;
+ const screen=resourcePage();
+ assert.ok(screen.includes(unitLinks.get(i)[2][0]));
+ for(let t=0;t<9+extraLinks.length;t++){
+  const [site,title,url,action,skill]=resourceTask(i,t);
+  assert.ok(site&&title&&action&&validInt(skill,4));
+  assert.equal(new URL(url).protocol,'https:');
+  assert.ok(screen.includes(E(url)),url);
+  listed.add(url)
+ }
+ assert.equal(s.unit,route[0])
+}
+assert.ok(listed.size>90);
+const cafe=route[4];
+logOpen(cafe,0);
+assert.ok(resourceHistory().includes('Recently opened'));
+assert.equal(s.done[cafe+'-0'],undefined);
+assert.equal(s.papers.length,0);
+s.fields={pref:'4',level:'1',skill0:'2',skill1:'3',skill2:'2',skill3:'3'};
+score();
+assert.equal(s.unit,cafe);assert.equal(resourceFocus(cafe).t,0);
+assert.ok(study().includes('suomitaskussa.eu/kahvila/'));
+logResult(cafe,0,2);assert.equal(resourceFocus(cafe).t,2);
+logResult(cafe,2,0);assert.equal(resourceFocus(cafe).t,2);
+const prev=s.events.length;
+logResult(cafe,4,0,{elements:{right:{value:'4'},total:{value:'3'}}});assert.equal(s.events.length,prev);
+logResult(cafe,4,0,{elements:{right:{value:'4'},total:{value:'5'}}});
+checkResource(cafe,1);checkResource(cafe,0);
+assert.equal(s.events.at(-1).ok,true);
+assert.equal(s.events.at(-2).ok,false);
+assert.ok(resourceHistory().includes('4 / 5'));
+assert.equal(s.papers.length,0);
+assert.equal(Object.keys(s.done).length,0);
+assert.equal(routeResults().length,0);
+const restored=parseData(JSON.stringify({format:key,state:s}));
+assert.equal(merge(restored,restored).events.length,s.events.length);
+assert.equal(merge(restored,restored).logs.length,1)
+`);
+const linked=boot(activities);
+assert.equal(linked('loadFailed'),false);
+assert.equal(linked('no(s.unit)'),'05');
+assert.match(linked('resourceHistory()'),/4 \/ 5/);
+console.log('PASS · 40 resource sets, recommendations, score limits, quick checks, placement, reload and merge');

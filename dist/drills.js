@@ -12,8 +12,8 @@ const DRILLS = [
     dialog: "Olet ystävä, joka ei pääsekään torille illalla. Ehdota aamutapaamista ja kerro vasta sitten, että junasi lähtee jo yhdeksältä. Tarkista, sopiko puhuja kanssasi sekä ajan että paikan ja varmistiko hän, että ehdit junaan.",
     reply: "Minulle sopii huomisaamu. Nähdäänkö aseman kahvilassa puoli kahdeksalta? Ehditkö silloin varmasti junaan?",
     hear: [
-      ["How early can the speaker make it?","Half past seven","Half past eight","A quarter to eight","Vasta puoli kasilta means only at half past seven. Kasi is a spoken word for eight."],
-      ["What is the proposed change of place?","From the market square to the front of the station","From the station to the market square","From the station entrance to the platform","Torin sijaan means instead of the market square. Aseman edessä means in front of the station."]
+      ["What’s the earliest they can arrive?","Half past seven","Half past eight","A quarter to eight","Vasta puoli kasilta means only at half past seven. Kasi is a spoken word for eight."],
+      ["Where do they want to meet instead?","From the market square to the front of the station","From the station to the market square","From the station entrance to the platform","Torin sijaan means instead of the market square. Aseman edessä means in front of the station."]
     ],
     read: [
       ["Why is meeting at the café at 17.30 a problem?","It closes at 17.00 that day","The library closes at 17.00","It opens only at 18.00","Kahvila suljetaan jo viideltä means the café closes as early as five."],
@@ -59,7 +59,7 @@ const DRILLS = [
     ],
     read: [
       ["Who can get the advertised price?","Customers with a loyalty card","Only customers paying cash","Only customers buying two packets","Vain etukortilla limits the price to cardholders."],
-      ["Which statement matches the quantity limit?","One customer can get at most two packets at the offer price","Two customers must share one packet","A customer must buy at least two packets","Enintään sets a maximum. One packet is also within the limit."]
+      ["How many packs can you buy at the sale price?","One customer can get at most two packets at the offer price","Two customers must share one packet","A customer must buy at least two packets","Enintään sets a maximum. One packet is also within the limit."]
     ],
     casual: ["Onks teillä tätä vielä?","Onko teillä tätä vielä?","Onks is a common compressed form of onko. Teillä asks what the shop has in stock."]
   },
@@ -73,7 +73,7 @@ const DRILLS = [
       ["Matka kestää kaksikymmentä ___. (minutes · minuutti)",["minuuttia"],"Use the singular partitive for the time unit after twenty. Kävelen viisi minuuttia. = I walk for five minutes."]
     ],
     dialog: "Odotat ystävääsi keskustassa. Kerro, että joudut lähtemään sieltä kymmenen minuutin kuluttua. Kysy, missä tapaatte, jos hän ei ehdi ajoissa. Tarkista, saitko kuulla syyn, arvioidun saapumisajan ja varasuunnitelman.",
-    reply: "Myöhästyin bussista, joten pääsen keskustaan vasta puoli kuudelta. Voisin tulla suoraan teille. Oletko silloin jo kotona?",
+    reply: "Myöhästyin junasta, joten pääsen keskustaan vasta puoli kuudelta. Voisin tulla suoraan teille. Oletko silloin jo kotona?",
     hear: [
       ["Why does the listener need to change?","This service does not go all the way","They bought an invalid ticket","The tram is cancelled","Ei mee ihan perille asti means it does not go right to the destination."],
       ["What should the listener do next?","Get off at the next stop and take a tram","Stay aboard until the last stop","Get off now and walk","Seuraavalla points to the next stop. Ratikkaan means onto the tram."]
@@ -94,7 +94,7 @@ const DRILLS = [
       ["Pääsen kotiin neljän ___. (after)",["jälkeen"],"Put the time in the genitive before jälkeen. Soitan viiden jälkeen. = I’ll call after five."]
     ],
     dialog: "Olet huoltoyhtiön työntekijä. Tarjoa käyntiä huomiseksi kello kahdeksan. Kerro, ettei sinulla ole yleisavainta. Tarkista, kuvailiko asukas vian, kertoiko hän milloin se alkoi ja sopiko hän kanssasi sisäänpääsystä.",
-    reply: "Pesukone ei ole toiminut eilisestä asti. Olen jo kahdeksalta töissä, mutta naapurilla on vara-avain. Voisitteko soittaa hänelle ennen kuin tulette?",
+    reply: "Hana on vuotanut maanantaista asti. Olen jo kahdeksalta töissä. Voitte tulla yleisavaimella, jos soitatte ensin.",
     hear: [
       ["When could the visitor arrive?","As early as eight tomorrow","After eight tonight","At seven tomorrow","Huomenna means tomorrow. Jo kasilta means as early as eight."],
       ["What is the visitor unsure about?","Getting inside if the resident has left for work","Finding a parking space","Whether the resident can leave work early","Pääsenks mä sisään asks whether the speaker can get in."]
@@ -122,7 +122,7 @@ const DRILLS = [
     ],
     read: [
       ["What is the stated deadline to cancel a Monday appointment?","Friday by 15.00","Sunday by 15.00","Monday before 09.00","Edellisenä arkipäivänä means on the previous working day. The notice explicitly gives Friday for Monday."],
-      ["Which method is ruled out?","Replying to the text message","Contacting the clinic ahead of time","Cancelling earlier than the deadline","Tekstiviestiin ei voi vastata says you cannot reply to the SMS."]
+      ["Which cancellation method won’t work?","Replying to the text message","Contacting the clinic ahead of time","Cancelling earlier than the deadline","Tekstiviestiin ei voi vastata says you cannot reply to the SMS."]
     ],
     casual: ["Oisko aamulla tilaa?","Olisiko aamulla tilaa?","Oisko shortens olisiko. Tilaa literally means space and can mean an available appointment here."]
   },
@@ -138,7 +138,7 @@ const DRILLS = [
     dialog: "Olet myyjä. Asiakas kertoo rikkinäisistä kuulokkeista. Kysy, onko hän kokeillut toista laitetta. Kerro, että korjaus kestää kuukauden. Tarkista, selvisivätkö vika, aiemmat kokeilut ja asiakkaan toivoma ratkaisu.",
     reply: "Oikealta ei kuulu mitään, vaikka kokeilin kahta puhelinta. Tarvitsen kuulokkeita töissä joka päivä. Voisinko saada rahat takaisin tai toisen mallin tilalle?",
     hear: [
-      ["Which service is unavailable at this location?","Exchanging the item","Sending it away for repair","Looking at the receipt","Me ei voida vaihtaa tätä täällä means we cannot exchange this here."],
+      ["What can’t this shop do?","Exchanging the item","Sending it away for repair","Looking at the receipt","Me ei voida vaihtaa tätä täällä means we cannot exchange this here."],
       ["What do you need for the proposed solution?","A receipt","The original packaging","A second device","Jos sulla on kuitti means if you have the receipt. The solution offered is repair."]
     ],
     read: [
@@ -219,14 +219,14 @@ const DRILLS = [
       ["Pitääkö ___ ilmoittautua? (I · minä)",["minun","mun"],"With pitää meaning must, the person takes the genitive. Minun pitää lähteä. = I have to leave."],
       ["Tule paikalle vartin ___. (within)",["kuluessa","sisällä"],"Vartin kuluessa means within fifteen minutes. Vastaan tunnin kuluessa. = I’ll respond within an hour."]
     ],
-    dialog: "Olet kirjaston työntekijä. Kerro, että toivottu huone on varattu ja vapaa tila on pienempi. Kysy ryhmän kokoa ja kerro, että varaus pitää vahvistaa verkossa. Tarkista, kysyikö puhuja myös perumisesta.",
-    reply: "Meitä on vain kolme, joten pienempi huone käy. Miten vahvistan varauksen verkossa? Voinko myös perua sen siellä, jos joku sairastuu?",
+    dialog: "Olet kirjaston työntekijä. Tarjoa pienempää huonetta ja kerro, että varaus pitää vahvistaa verkossa. Kysy, kuinka pitkä haastattelu on.",
+    reply: "Olen tulossa yksin, joten pieni huone sopii hyvin. Onko siellä rauhallista? Miten vahvistan tai perun varauksen verkossa?",
     hear: [
-      ["What is the current situation with the group?","It is full","The class is cancelled","There are two confirmed vacancies","Ryhmä on täynnä means the group is full."],
+      ["Is there room in the group?","It is full","The class is cancelled","There are two confirmed vacancies","Ryhmä on täynnä means the group is full."],
       ["Why might it still be worth going?","Someone might not show up","A second group will definitely start","Everyone can attend the first week","Jos vaikka joku jäis pois expresses a possibility that someone may be absent."]
     ],
     read: [
-      ["When does the booking window open?","One week before use","One day before use","Two weeks before use","Aikaisintaan sets the earliest possible time. Viikkoa ennen means a week before."],
+      ["When can you start booking?","One week before use","One day before use","Two weeks before use","Aikaisintaan sets the earliest possible time. Viikkoa ennen means a week before."],
       ["What happens if a room booked for noon is still unused at 12.20?","The booking has lapsed","It is held for an hour","Staff extend the time automatically","Vartin kuluessa means within fifteen minutes. Raukeaa means lapses."]
     ],
     casual: ["Pitääks mun ilmottautua?","Pitääkö minun ilmoittautua?","Pitääks shortens pitääkö, mun replaces minun and ilmottautua loses the i in ilmoittautua."]
@@ -303,8 +303,8 @@ const DRILLS = [
       ["Töitä ei aloiteta ennen ensi ___. (autumn · syksy)",["syksyä"],"Ennen takes the partitive. Ennen ensi kesää ehdimme vielä vaikuttaa. = We still have time to influence things before next summer."],
       ["Asukkaiden mielipiteitä ___ verkossa. (are collected · kerätä, passive)",["kerätään"],"Kerätään is present passive. Palautetta kerätään toukokuussa. = Feedback is collected in May."]
     ],
-    dialog: "Olet asukas, joka tarvitsee autoa vuorotöiden vuoksi. Kerro, etteivät bussit kulje yövuoron jälkeen. Pyydä puhujaa valitsemaan puiston ja uusien bussivuorojen välillä. Tarkista, huomioiko hän myös oman ryhmänsä ulkopuoliset asukkaat.",
-    reply: "Käyttäisin rahat uusiin bussivuoroihin, koska ne auttaisivat sekä opiskelijoita että yötyötä tekeviä ihmisiä. Säilyttäisin silti nykyisen puiston. Voisiko viimeinen bussi lähteä vasta yövuoron päätyttyä?",
+    dialog: "Tarvitset autoa, koska bussit eivät kulje yövuorosi jälkeen. Kannatat uusia pysäköintipaikkoja. Kysy, minne autot voisi pysäköidä, jos puisto säilytetään.",
+    reply: "Ymmärrän, että yövuoron jälkeen tarvitset autoa. Minusta lasten ainoa leikkipaikka pitäisi silti säilyttää. Entä jos rakentaisimme pysäköintipaikkoja aseman viereen?",
     hear: [
       ["Has the removal of the park been approved?","No decision has been made yet","Approval is final","The proposal was permanently rejected","Ei oo vielä päätetty means it has not yet been decided. It leaves both possibilities open."],
       ["How long is feedback still accepted?","Until the end of this week","Until the end of next month","Only until this evening","Tän viikon loppuun asti means through the end of this week."]

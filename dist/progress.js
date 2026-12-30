@@ -4,7 +4,7 @@ function earliest(events){const seen=new Set();return events.filter(e=>{if(seen.
 function recommend(){
  let failed=[...misses(),...repeatDue()],latest=s.logs[0],revs=due().filter(([k])=>s.deck[k]);
  let title='Listen and reply',desc='Listen to a short message and try to answer before you read it. Tomorrow you’ll get a different question.',action='startExchange()',label='Start listening';
- if(failed.length){title='Try '+failed[0].kind.toLowerCase()+' again';desc=failed.length+' review '+(failed.length===1?'item.':'items.')+' Try without hints before looking back.';action='mistakes()';label='Try again'}
+ if(failed.length){title='Try '+failed[0].kind.toLowerCase()+' again';desc=failed.length+' review '+(failed.length===1?'item.':'items.')+' Try again without hints.';action='mistakes()';label='Try again'}
  else if(s.logs.length&&unitStatus().met&&blockOf(s.unit)<8&&!activeCheck()){title='Ready for a shortcut?';desc='Try six tasks from this group. If they go well, move straight to the next group.';action='startPlacement('+blockOf(s.unit)+')';label='Try six tasks'}
  else if(revs.length){title='Review your cards';desc=revs.length+' cards are ready. See how many you remember.';action='go(2)';label='Review due cards'}
  else if(latest){let i=latest.a.indexOf(Math.min(...latest.a));title='Focus on '+skills[i].toLowerCase();desc=fix[i];action=['launch(12)','launch(5)','go(0,3)','startExchange()'][i];label='Practise now'}
@@ -17,7 +17,7 @@ function diagnosticPanel(){
 }
 function progress(){
  let a=s.events.filter(e=>drillModes.includes(e.kind)),first=earliest(a).filter(e=>!e.assisted),delayed=s.events.filter(e=>e.kind==='Recall'&&e.delayed),last=s.logs[0];
- let days=Array.from({length:7},(_,i)=>today()-6+i),n=days.map(d=>s.events.filter(e=>e.day===d).length);
+ let days=Array.from({length:7},(_,i)=>today()-6+i),n=days.map(d=>s.events.filter(e=>e.day===d&&!resourceEvent(e)).length);
  let weak=misses();
  return head('Progress','How your Finnish is changing','See what you got right the first time and what you still remember a few days later.')+`<div class="row">${b('Log a check-in','go(8);jump()')}${b('Placement tasks','go(8)','line')}${b('Data & backup','go(7)','line')}</div>
  ${placementCard(true)}<div class="tiles">${tile(percent(byResult(first),first.length),first.length+' first tries without help')}${tile(percent(byResult(delayed),delayed.length),delayed.length+' cards reviewed on a later day')}${tile(weak.length,'Questions to try again')}</div>
@@ -27,7 +27,7 @@ function progress(){
  <section class="card"><h2>Check-in trend</h2><p>Your ratings out of 3, starting with the most recent.</p>${last?skills.map((n,i)=>`<div class="listrow"><b>${n}</b><p>${s.logs.slice(0,8).map(l=>l.a[i]).join(' · ')}</p>${meter(last.a[i],3)}</div>`).join(''):'<p>Save a check-in to start your history.</p>'}${b('See full history','go(8);jump()','line')}</section>
  ${more('Partner feedback',s.events.filter(e=>e.kind==='Conversation').slice(-20).reverse().map(e=>`<p>${stamp(e.ts)} · ${E(units[e.unit].fi)} · ${E(e.rating)}/3<br>${E(e.note)}</p>`).join('')||'Try a role-play in Practice.')}
  ${more('Timed quiz history',s.events.filter(e=>e.kind==='Quiz total').slice(-20).reverse().map(e=>`<p>${stamp(e.ts)} · ${E(e.batch)} · ${E(e.grade)}</p>`).join('')||'Finish a weekly or monthly quiz to begin.')}</article>
- <aside>${talkProgress()}${recommend()}${signals()}${b('Review papers','go(6)','line')}<div style="margin-top:16px">${roadmap()}</div><section class="card"><h3>Weekly targets</h3>${route.map(i=>{let u=units[i],n=sessions.slice(0,6).filter((_,j)=>s.done[i+'-'+j]).length;return `<div class="listrow"><small>${no(i)} · ${u.fi} · ${n}/6</small>${meter(n,6)}</div>`}).join('')}</section></aside></div>`
+ <aside>${resourceHistory()}${talkProgress()}${recommend()}${signals()}${b('Review papers','go(6)','line')}<div style="margin-top:16px">${roadmap()}</div><section class="card"><h3>Weekly targets</h3>${route.map(i=>{let u=units[i],n=sessions.slice(0,6).filter((_,j)=>s.done[i+'-'+j]).length;return `<div class="listrow"><small>${no(i)} · ${u.fi} · ${n}/6</small>${meter(n,6)}</div>`}).join('')}</section></aside></div>`
 }
 const civSources=[
  ['Suomi.fi · State bodies','https://www.suomi.fi/citizen/rights-and-participation-in-society/legal-and-consumer-protection/guide/how-finlands-public-administration-works/highest-state-bodies'],

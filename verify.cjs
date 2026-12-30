@@ -66,7 +66,14 @@ for(let [n,i] of route.entries()){
  for(let a of [d.hear,d.read]){assert.equal(a.length,2);for(let q of a)assert.ok(q.length===5&&q.every(Boolean))}
  assert.ok(WORDS[i].every(x=>x.length===2&&x.every(Boolean)));
 
- s.unit=i;for(let j=0;j<8;j++){
+ s.unit=i;
+ assert.ok(spokenModel[i]&&followUp[i]&&spokenModel[i].length>20);
+ assert.ok(lesson(u(),0).includes(spokenModel[i]));
+ assert.ok(lesson(u(),5).includes(followUp[i])&&lesson(u(),5).includes(spare[i]));
+ assert.ok(lesson(u(),3).includes(u().write)&&lesson(u(),3).includes(u().model));
+ assert.equal(new Set(followUp).size,40);
+ assert.equal(new Set(spokenModel).size,40);
+ for(let j=0;j<8;j++){
  const html=lesson(u(),j);clean(html);
  const durations=Array.from(html.matchAll(/<small>([0-9]+) min<[/]small>/g),m=>Number(m[1]));
  assert.equal(durations.reduce((a,b)=>a+b,0),minutes[j]);

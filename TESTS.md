@@ -4,7 +4,7 @@
 
 - Node 24 simulated all 320 session views across 40 units, including optional sessions. Verified 1,312 distinct Finnish vocabulary entries, 162 core phrases, all unit routes, 5–7 hour budgets, quizzes and card reviews.
 - Seven papers were exercised programmatically, including 294 distinct comprehension question stems and 98 different passages separate from study texts. Tested every timed section, two-play limits, 21 writing tasks, 56 speaking tasks with 112 turns, human review criteria, retries, evidence limits and duplicate paper handling across devices. These are software tests with synthetic answers.
-- Rebuilt and ran the portable HTML in a simulated browser environment. Covered backup import, conflicts, re-import, undo, invalid data, missing voices, denied microphone and 33 simulated offline cache entries in the Pages build.
+- Rebuilt and ran the portable HTML in a simulated browser environment. Covered backup import, conflicts, re-import, undo, invalid data, missing voices, denied microphone and 35 simulated offline cache entries in the Pages build.
 - Verified that the visible step durations sum to the planned time in all 320 session views. Chrome preview also confirmed the first visit, step headings and partner buttons.
 - Node ran all 40 listening scripts, hidden-text handover, first and second replies, day transitions, retry after a missed follow-up, text fallback, backup round trips and practice score separation. Simulated six sound decisions and 24 object prompts. Confirmed an assisted first attempt cannot become an unassisted first answer through a later retry.
 - Chrome preview covered Today and Practice, the partner-only script, hiding it again, the transcript comparison, the sound length choices and the grammar input. These tests check presentation and logic. They do not measure Finnish speech quality.
@@ -43,6 +43,8 @@ To verify a deployed version manually, run `node scripts/smoke.cjs https://YOUR-
 
 ## Saved profiles and tabs
 
-The check script runs tests/placement.cjs with synthetic saves. It checks recovery, preserved work, nine destinations, resuming a check and returning to Today. The browser suite opens each tab under a project path, reloads it and returns to Today. It also checks Back and Forward. After deployment scripts/smoke.cjs verifies the build ID on all eight routes.
+The check script runs tests/placement.cjs with synthetic saves. It checks recovery, preserved work, nine destinations, resuming a check and returning to Today. The browser suite opens each tab under a project path, reloads it and returns to Today. It also checks Back and Forward. After deployment scripts/smoke.cjs verifies the build ID on all nine routes.
 
 The placement tests exercise every skill menu choice, including the default and automatic suggestion. They import the generated JSON twice, reload the saved state and check the skill pair. Separate cases cover earlier menu values, unreadable files, invalid JSON and storage limits.
+
+Resource checks cover the 40 units, all four skills, direct links, score bounds, suggested practice, preserving placement, reload and repeat import. The browser test browses Unit 05, records practice, tries a quick check and verifies the active unit is unchanged. External hosts are checked separately so a temporary outage cannot block an app update.

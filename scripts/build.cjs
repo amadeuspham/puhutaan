@@ -1,7 +1,7 @@
 // Stage only known static files. Reject unexpected files, directories and links.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..');
-const files='index.html style.css app.webmanifest icon-192.png icon-512.png icon.svg sw.js app.js audio.js trainer.js progress.js exams.js course.js drills.js vocabulary.js mocks.js expansion.js workbook.js extraDE.js extraFG.js route.js dialogue.js conversation.js settings.js placement.js'.split(' ');
+const files='index.html style.css app.webmanifest icon-192.png icon-512.png icon.svg sw.js app.js audio.js trainer.js progress.js exams.js course.js drills.js vocabulary.js mocks.js expansion.js workbook.js extraDE.js extraFG.js route.js dialogue.js conversation.js settings.js placement.js resources.js'.split(' ');
 module.exports=files;
 if(require.main===module){
  const input=path.join(root,'dist'),out=path.join(root,'_site');
@@ -21,7 +21,7 @@ if(require.main===module){
  fs.rmSync(out,{force:true,recursive:true});fs.mkdirSync(out);
  for(const file of files)fs.copyFileSync(path.join(input,file),path.join(out,file));
  const sw=path.join(out,'sw.js'),html=path.join(out,'index.html');
- const tabs=['today','learn','practice','review','exams','progress','civics','data'];
+ const tabs=['today','learn','practice','review','exams','progress','resources','civics','data'];
  const code=fs.readFileSync(sw,'utf8').replace('const pages=[','const pages=['+tabs.map(t=>"'./"+t+"/',").join(''));
  assert(code.includes("'"+version+"-local'"));
  fs.writeFileSync(sw,code.replace("'"+version+"-local'","'"+id+"'"));

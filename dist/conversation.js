@@ -97,7 +97,7 @@ function talkPage(){
   const next=laterReplies().find(q=>q.unit===x.i);
   content=`<h2>${x.grade?'Hyvä!':'Keep one useful phrase'}</h2><p>${next?next.day>today()?'Tomorrow, open Today and try the next question before you review.':'Open Today for another question.':'Try the same conversation with someone else this week.'}</p>
   <p>${x.heard===0?'Play the tricky part again. Ask your partner to say it another way.':x.grade?'Use one expression in a real conversation this week.':'Say the model once, put the screen away and try it with your own details.'}</p>
-  ${b('Continue studying','exitExchange()')}<hr><p><b>Hear another voice</b></p><p>Choose a short video from ${link(easy,'Suomi Taskussa')} or ${link(naturalLink,'Puhutsä suomee? · A2–B1')}. Listen once with the subtitles off. Turn them on to check what you heard.</p>`
+  ${b('Continue studying','exitExchange()')}<hr><p><b>Hear another voice</b></p><p>Try ${link(unitLinks.get(x.i)[0][2],unitLinks.get(x.i)[0][1])} or ${link(naturalLink,'Puhutsä suomee? · A2–B1')}. Listen once with the subtitles off. Turn them on to check what you heard.</p>`
  }
  return top+start+content+'</section></div>'
 }

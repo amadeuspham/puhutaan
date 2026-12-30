@@ -1,7 +1,7 @@
 // The deployment builder fingerprints the complete web root for each build.
 const prefix='puhutaan:'+self.registration.scope+':';
-const release=prefix+'2.5.1-local';
-const pages=['./','./index.html','./style.css','./app.webmanifest','./icon-192.png','./icon-512.png','./icon.svg',...['app','audio','trainer','progress','exams','course','drills','vocabulary','mocks','expansion','workbook','extraDE','extraFG','route','dialogue','conversation','settings','placement'].map(x=>'./'+x+'.js')];
+const release=prefix+'2.7.0-local';
+const pages=['./','./index.html','./style.css','./app.webmanifest','./icon-192.png','./icon-512.png','./icon.svg',...['app','audio','trainer','progress','exams','course','drills','vocabulary','mocks','expansion','workbook','extraDE','extraFG','route','dialogue','conversation','settings','placement','resources'].map(x=>'./'+x+'.js')];
 const known=new Set(pages.map(x=>new URL(x,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(release);

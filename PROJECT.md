@@ -13,7 +13,7 @@ node portability.cjs
 python3 -B check_phone.py
 ```
 
-Open Puhutaan-v2.5.1.html in a browser to inspect the portable version. For local PWA development serve dist at localhost from a loopback-only static server. Use an HTTPS origin on the phone for recording and installation. Preserve the relative file paths, JavaScript MIME types, manifest and service-worker scope. Do not serve the archive root.
+Open Puhutaan-v2.7.0.html in a browser to inspect the portable version. For local PWA development serve dist at localhost from a loopback-only static server. Use an HTTPS origin on the phone for recording and installation. Preserve the relative file paths, JavaScript MIME types, manifest and service-worker scope. Do not serve the archive root.
 
 ## Source map
 
@@ -61,3 +61,15 @@ The optional Mac helper serves the standalone file on a trusted home network. Ru
 dist/placement.js reads first attempts and check-ins. Starter ratings of at least 1 each and a mean of 1.25 suggest Unit 05. A mean of 2 plus at least 3 independent correct answers in each four-item section suggests Unit 09. Below 2 correct in either complete section suggests Unit 01. Only a sole starter log without prior unit activity can move the learner automatically. The extended check searches nine blocks. It requires five of six skills, including reading and listening and at least 2/3 for both productive tasks. Recheck after 14 days or check-ins on three different units. Keep the routeDraft, Route check events, starterPlaced and openedUnit fields stable.
 
 app.js resolves paths from the script URL. Keep the tab names aligned with scripts/build.cjs and scripts/smoke.cjs. Run node scripts/build.cjs and serve _site locally to exercise the Pages paths.
+
+## Editing lesson prompts
+
+Use the stable unit ID for spokenModel and followUp in course.js. Keep the model aligned with the speaking task and the follow-up message aligned with the new situation. Use a specific person and a clear reason to speak or write. The listening introductions in dialogue.js follow display order. Placement tasks that refer to a notice need the notice on the same screen. Keep learner responses, review keys and exam content separate from sample answers.
+
+## Resource catalogue
+
+dist/resources.js maps stable IDs to a clip, a reading page, guided tasks and one original two-choice question. The skill order is speaking, reading, writing and listening. Resource IDs 0–3 use that order, 4 is Yle, 5–8 are the official demos and 9 onward index extraLinks. Append new extras so prior events keep their meanings.
+
+Resource opened, Resource result and Resource check events share the local progress key, export format and merge rules. Opening a page never completes a session. The skill suggestion uses recent check-ins, placement, reading and listening errors and the latest self-reported results for the browsed unit. Focus pairs break ties. Mixed Yle scores and quick checks stay separate from placement and exam readiness.
+
+Use HTTPS links with no learner details or referrer. Review the actual activity before adding a URL. Check its title, content, free access and embedded media. For the official Finnish demo, compare each link with the OPH preparation page. A successful response alone cannot establish that an exercise still runs.

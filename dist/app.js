@@ -28,14 +28,14 @@ function save(){
  catch{$('storage').textContent='Session only. Export your progress before closing.';toast('Storage unavailable or full. Export your work in Data.');return false}
 }
 function record(kind,code,ok,extra={}){s.events.push({id:uid(),ts:Date.now(),day:today(),unit:s.unit,kind,code,ok,...extra});save()}
-const nav=[[0,'Today'],[1,'Learn'],[5,'Practice'],[2,'Review'],[6,'Exams'],[3,'Progress'],[4,'Civics'],[7,'Data']];
+const nav=[[0,'Today'],[1,'Learn'],[5,'Practice'],[2,'Review'],[6,'Exams'],[3,'Progress'],[13,'Resources'],[4,'Civics'],[7,'Data']];
 // Keep navigation independent of any active exercise. A Pages build contains
 // real directories, while the portable HTML uses fragment links.
 const webRoot=document.currentScript?.src?new URL('.',document.currentScript.src):null;
 const usePaths=webRoot&&document.querySelector('meta[name="puhutaan-build"]');
 // Keep head resources relative to the original document after pushState.
 if(usePaths)for(const link of document.querySelectorAll('link[href]'))link.href=link.href;
-const tabFor=p=>p===8||p===12?3:p===9?4:p>=10?5:p;
+const tabFor=p=>p===13?13:p===8||p===12?3:p===9?4:p>=10?5:p;
 function tabHref(id){
  const slug=nav.find(([p])=>p===id)[1].toLowerCase();
  return usePaths?new URL(slug+'/',webRoot).pathname:'#'+slug
@@ -72,7 +72,7 @@ function syncTabs(id){
 }
 function go(p,t=-1){
  if(currentRec&&!confirm('Stop and save this recording locally before leaving?')){syncTabs(tabFor(page));return}
- stopRec();page=p;task=t;
+ stopRec();if(p===13&&page!==13)browseUnit=null;page=p;task=t;
  if(p===2)resetQueue();
  if(p===5||p===0){run=null;partnerStage=0}
  if(p===6)examView='home';
@@ -83,7 +83,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&tabFromLocation()!==tabFo
 function choose(i){track="";s.openedUnit=true;s.unit=i;go(0)}
 function render(){
  clearInterval(tick);clearInterval(examTick);stopVoice();if(currentRec)stopRec();
- const views=[study,course,recall,progress,civics,practice,examPage,dataPage,check,guide,talkPage,soundPage,placementPage];
+ const views=[study,course,recall,progress,civics,practice,examPage,dataPage,check,guide,talkPage,soundPage,placementPage,resourcePage];
  // Render first so an old view can never be left under the new tab.
  let body;
  try{body=views[page]()}
@@ -193,7 +193,7 @@ async function restore(f){if(!f)return;
 function rollback(){if(loadFailed)return;if(confirm('Restore the state from before the last import? Export any newer work first.')){try{let previous=parseData(JSON.stringify({format:key,state:JSON.parse(localStorage.getItem(snapKey))}));localStorage.setItem(key,JSON.stringify(previous));s=previous;localStorage.removeItem(snapKey);go(7)}catch{toast('No usable recovery copy was found.')}}}
 function dataPage(){
  let undo=false;try{undo=!!localStorage.getItem(snapKey)}catch{}
- return head('Puhutaan 2.5.1','Your data','Keep a backup before clearing site data, installing the app or changing accounts.')+`<div class="grid"><article><section class="card"><h2>Move between devices</h2><p>Export from your last device, transfer the JSON through AirDrop or Files and import here. Repeat when switching back. There is no automatic cloud sync.</p><p>${s.events.length} activity records · ${s.logs.length} check-ins · ${s.papers.length} exams</p>${b('Export progress','backup()')}<p class="muted">Last export requested · ${s.backed?stamp(s.backed):'None yet'}</p>${recoveryButton()}<hr><label>Import progress (.json)<input id="importFile" type="file" accept="application/json,.json" onchange="restore(this.files[0])"></label><p role="status" id="importerr"></p><p>If you’ve already studied here, you’ll keep your current unit and settings. The app combines completed tasks and uses the latest card reviews.</p>${undo?b('Undo last import','rollback()','line'):''}</section>
+ return head('Puhutaan 2.7.0','Your data','Keep a backup before clearing site data, installing the app or changing accounts.')+`<div class="grid"><article><section class="card"><h2>Move between devices</h2><p>Export from your last device, transfer the JSON through AirDrop or Files and import here. Repeat when switching back. There is no automatic cloud sync.</p><p>${s.events.length} activity records · ${s.logs.length} check-ins · ${s.papers.length} exams</p>${b('Export progress','backup()')}<p class="muted">Last export requested · ${s.backed?stamp(s.backed):'None yet'}</p>${recoveryButton()}<hr><label>Import progress (.json)<input id="importFile" type="file" accept="application/json,.json" onchange="restore(this.files[0])"></label><p role="status" id="importerr"></p><p>If you’ve already studied here, you’ll keep your current unit and settings. The app combines completed tasks and uses the latest card reviews.</p>${undo?b('Undo last import','rollback()','line'):''}</section>
  ${Object.keys(s.archive).length?more('Other versions of your answers',Object.entries(s.archive).map(([k,a])=>'<p><b>'+E(k)+'</b></p>'+a.map(x=>'<p class="wrap">'+E(x)+'</p>').join('')).join('')):''}
  <section class="card"><h2>Recordings</h2><p>Your backup includes written answers and ratings. Download any recordings you want to keep separately.</p><div id="audioList"></div></section></article>
  <aside><div class="card mint"><h2>Your study plan</h2><p>${goalLabel()} · ${s.h} h/week · ${localPlan.partner==='solo'?'Solo':'With a partner'}</p>${b('Edit study plan','editPlan()','soft')}<h3>Use the app offline</h3><p>No account needed. On iPhone, open the site in Safari and choose Share, then Add to Home Screen. On Mac, use Safari’s Add to Dock or open the standalone HTML.</p><p>Open the installed app online once. Export your progress before switching devices. Your name, goal and partner preference stay in this browser.</p><p id="cacheNote">${E(cacheStatus)}</p></div><div class="card"><h2>Audio check</h2>${voiceButton('Hei! Kuuluuko hyvin?')}<p class="muted">Uses an installed Finnish voice. If none is available, use the partner scripts. Microphone access requires permission. Headphones help keep prompts out of your answers.</p>${recorder('test')}</div>${b('Study guide & resources','go(9)','line')}</aside></div>`

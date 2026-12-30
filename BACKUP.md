@@ -22,3 +22,7 @@ Export your progress before updating if the app shows your work. If it looks emp
 ## If import stops before confirmation
 
 Choose the JSON saved by **Export progress**. If your device only has a cloud placeholder, download the file first. Older backups that used **Speaking + writing** are repaired as they open. If the check-in is already visible in Progress, you can keep studying without importing it again. Keep your original file until you have checked the saved ratings after reopening the app.
+
+## Resource practice
+
+The usual progress JSON includes resource visits, results you enter and answers to quick checks. An opened link is recorded separately from a finished task. Reimporting a backup merges records by ID. Personal details and answers are never added to resource links. External sites have their own storage and privacy settings.

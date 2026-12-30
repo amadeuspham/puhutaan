@@ -8,7 +8,7 @@ You need Git, Node.js 22+, Python 3.9+ and GitHub CLI. If you use Homebrew, inst
 
 ```sh
 mkdir -p ~/Developer
-unzip ~/Downloads/Puhutaan-Public-v2.5.1.zip -d ~/Developer
+unzip ~/Downloads/Puhutaan-Public-v2.7.0.zip -d ~/Developer
 cd ~/Developer/Puhutaan
 gh auth login --hostname github.com --git-protocol https --web
 gh auth status
@@ -54,8 +54,8 @@ git push -u origin main
 For the included version, first push the tested commit to main, then run
 
 ```sh
-git tag v2.5.1
-git push origin v2.5.1
+git tag v2.7.0
+git push origin v2.7.0
 ```
 
 A matching tag triggers checks and publishes a GitHub Release with a standalone HTML file, the public project ZIP and SHA-256 checksums. A tag alone does not change the live site. Keep personal handoffs separate from GitHub Releases. For future releases update VERSION, search for the previous version string in source, helper, tests and docs, regenerate the HTML and remove the superseded generated file. Use a new tag each time.
@@ -71,4 +71,4 @@ A matching tag triggers checks and publishes a GitHub Release with a standalone 
 
 ## Tab links
 
-The build writes eight static directories under _site. For a project named puhutaan, use /puhutaan/today/ or /puhutaan/learn/ and keep the trailing slash. The other paths end in practice/, review/, exams/, progress/, civics/ and data/. Each opens the tab directly on refresh. The service worker caches them under the same project scope. Keep the same host and browser profile for existing progress.
+The build writes nine static directories under _site. For a project named puhutaan, use /puhutaan/today/ or /puhutaan/learn/ and keep the trailing slash. The other paths end in practice/, review/, exams/, progress/, resources/, civics/ and data/. Each opens the tab directly on refresh. The service worker caches them under the same project scope. Keep the same host and browser profile for existing progress.

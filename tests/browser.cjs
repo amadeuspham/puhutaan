@@ -20,7 +20,7 @@ async function check(browser,width,update){
  p.setDefaultTimeout(10000);
  p.on('pageerror',e=>errors.push(String(e)));
  p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
- const tabs=['Today','Learn','Practice','Review','Exams','Progress','Civics','Data'];
+ const tabs=['Today','Learn','Practice','Review','Exams','Progress','Resources','Civics','Data'];
  const click=name=>p.getByRole(tabs.includes(name)?'link':'button',{name,exact:true}).first().click();
  const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow at '+width);
  await p.goto('http://127.0.0.1:'+server.address().port+'/Finnish-demo/');
@@ -36,7 +36,7 @@ async function check(browser,width,update){
  await p.getByText('On your own',{exact:false}).first().waitFor();
  if(update)await p.waitForFunction(()=>navigator.serviceWorker.controller!==null);
  await p.reload();await p.locator('#plan').waitFor({state:'hidden'});
- for(const tab of ['Learn','Practice','Review','Exams','Progress','Civics','Data']){
+ for(const tab of ['Learn','Practice','Review','Exams','Progress','Resources','Civics','Data']){
   await click(tab);await fit();
   assert.equal(new URL(p.url()).pathname,'/Finnish-demo/'+tab.toLowerCase()+'/');
   await p.reload();await p.locator('nav [aria-current=page]').waitFor();
@@ -44,6 +44,17 @@ async function check(browser,width,update){
   await click('Today');await p.locator('main .hero').waitFor();
   assert.equal(new URL(p.url()).pathname,'/Finnish-demo/today/')
  }
+ await click('Resources');
+ const chooser=p.getByRole('combobox',{name:/Practice for/});
+ const current=await chooser.inputValue();
+ await chooser.selectOption({label:'05 · Order at a café'});await fit();
+ assert.equal(await p.locator('.resourceLink').first().getAttribute('href'),'https://suomitaskussa.eu/kahvila/');
+ await p.locator('.resourceBox summary').first().click();
+ await p.getByRole('button',{name:'On my own',exact:true}).first().click();
+ await p.locator('[id^=meaning] button.answer').first().click();
+ await click('Progress');await p.getByText(/1 quick checks correct/).waitFor();
+ await click('Resources');assert.equal(await chooser.inputValue(),current);
+ await click('Today');
  await click('Learn');await click('Practice');await p.goBack();await p.locator('main .unit').first().waitFor();
  await p.goForward();await p.getByRole('button',{name:/^Partner mode/}).waitFor();await click('Data');
  await click('Edit study plan');await p.locator('#planPartner').selectOption('together');await click('Save changes');

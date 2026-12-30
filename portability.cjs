@@ -6,7 +6,7 @@ const doc={getElementById(k){return nodes[k]??={innerHTML:'',value:'',checked:fa
 const box=vm.createContext({document:doc,window:{addEventListener(){},scrollTo(){}},location:{protocol:'file:'},scrollTo(){},confirm:()=>true,localStorage:{getItem:k=>mem[k]??null,setItem:(k,v)=>mem[k]=v,removeItem:k=>delete mem[k]},setTimeout:()=>0,clearTimeout(){},setInterval:()=>0,clearInterval(){},URL,console});
 const evaluate=x=>vm.runInContext(x,box);
 (async()=>{
- const portable=load('Puhutaan-v2.5.1.html');
+ const portable=load('Puhutaan-v2.7.0.html');
  for(const m of portable.matchAll(/<script>([\s\S]*?)<\/script>/g))evaluate(m[1]);
  assert.ok(nodes.app.innerHTML.includes('Start level check'));
  const old={format:'puhutaanFI-v1',state:{unit:4,h:7,path:1,done:{'1-1':true},fields:{foo:'Hei'},mine:[['Hello','Terve']],deck:{p0:{i:0,day:20500}},logs:[]}};
@@ -29,8 +29,8 @@ const evaluate=x=>vm.runInContext(x,box);
  const worker={self:{registration:{scope},addEventListener:(k,fn)=>events[k]=fn,skipWaiting:async()=>{},clients:{claim(){}}},caches:{open:async()=>store,keys:async()=>[]},URL,Request,fetch:()=>Promise.reject(Error('offline'))};
  vm.runInNewContext(load(dir+'sw.js'),worker);
  for(let k of ['install','activate']){events[k]({waitUntil:p=>waiting=p});await waiting}
- assert.equal(cache.size,built?33:25);
- if(built)for(const tab of ['today','learn','practice','review','exams','progress','civics','data']){
+ assert.equal(cache.size,built?35:26);
+ if(built)for(const tab of ['today','learn','practice','review','exams','progress','resources','civics','data']){
   const url=scope+tab+'/';
   assert.match(cache.get(url),/src="\.\.\/app.js"/);
   waiting=null;

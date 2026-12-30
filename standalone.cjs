@@ -7,8 +7,8 @@ const out=read('index.html')
  .replace(/<script src="\.\/(.+?)"><\/script>/g,(_,name)=>'<script>\n'+read(name).replace(/<\/script/gi,'<\\/script')+'\n</script>');
 if(out.includes('<script src=')||out.includes('<link rel=')) throw Error('A resource was not bundled.');
 const scripts=[...out.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
-if(scripts.length!==18)throw Error('Incorrect script count.');
+if(scripts.length!==19)throw Error('Incorrect script count.');
 new Function(scripts.join('\n'));
-fs.writeFileSync(path.join(__dirname,'Puhutaan-v2.5.1.html'),out);
+fs.writeFileSync(path.join(__dirname,'Puhutaan-v2.7.0.html'),out);
 console.log('Standalone HTML built with',scripts.length,'embedded scripts.');
 

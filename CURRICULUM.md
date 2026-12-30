@@ -52,3 +52,15 @@ For Civic knowledge, the included lessons are introductory reading and vocabular
 Your eight quiz answers and four ratings help choose Unit 01, 05 or 09. If you have already started a unit, you can keep working on it. Look in Progress to see the suggestion. Skipped sessions stay open.
 
 For a closer look, choose **Check my level**. Try each task once without help. Say your answer before rating it. Ask your partner which details they understood. The questions get easier or harder after each set. Choose the suggested unit or pick any unit in Learn. You can return to Progress for a quick review or a fresh check. This estimates where to study. It cannot predict an exam result.
+
+## Practise a real conversation
+
+Start with the situation in Today. Try your own first line before opening **Hear an example**. Listen for a phrase you can reuse, then change one detail and say it again. In Partner mode, let your partner surprise you. You can also play both parts yourself.
+
+In Session 6, speak first and write the related message afterwards. Check whether the other person would know what to do next. For an opinion, give a reason and a specific example. The time limits here are for practice. Use the [official Finnish YKI practice tests](https://www.oph.fi/en/education-and-qualifications/yki-test) to try the test interface and follow the instructions there.
+
+## Fit external practice into your week
+
+Use the time already set aside for each session. In Session 1, watch the linked clip and say your version aloud. In Session 2, listen for a detail you missed and try the quick check. Sessions 3–5 include a focused vocabulary or phrase page. Session 6 links to a Yle B1 exercise for the unit’s topic. Start with one question. If it feels too fast, return to the short clip and ask your partner to repeat one line.
+
+The extra sessions suggest a skill to practise and link to individual Finnish YKI demos. A quick check is an original question about the unit. It tells you whether you understood one phrase. It cannot predict an exam grade.

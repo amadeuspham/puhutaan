@@ -6,7 +6,7 @@ Practise Finnish in 40 units from A1 to B1. Listen to everyday speech, work on b
 
 ## Run on your Mac
 
-Open `Puhutaan-v2.5.1.html` in a browser to use the standalone app. For the installable version, use Node.js 22+ and Python 3.9+ from the project root.
+Open `Puhutaan-v2.7.0.html` in a browser to use the standalone app. For the installable version, use Node.js 22+ and Python 3.9+ from the project root.
 
 ```sh
 sh scripts/check.sh
@@ -35,3 +35,7 @@ See [the syllabus](CURRICULUM.md) and [sources](SOURCES.md). This independent le
 Open **Progress → Check my level** after your starter tasks to see which unit to try next. See [How to study](CURRICULUM.md) for the details. Each tab has its own bookmark on GitHub Pages. The portable edition uses links like `#today`.
 
 The source is available under the [MIT licence](LICENSE).
+
+## Find a free exercise
+
+Open **Resources** or follow the link in your lesson. You can browse another unit without switching lessons. Use **Save my result** when you return from a site. Quick checks save automatically and work offline. Go to **Progress → Resource practice** to review them. The external sites need internet and open in a new tab.
