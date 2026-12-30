@@ -1,0 +1,21 @@
+# Content and source notes
+
+The course, questions, Finnish listening scripts, exercises and answer explanations are original educational material for this project. They are independent of official test makers. The artwork and icon use local geometry. Built-in audio uses available device speech synthesis or a live reader. No third-party recordings, news articles or exam banks are redistributed. External sites remain subject to their own terms and availability.
+
+## Exam and citizenship references checked on 29 December 2026
+
+- [Migri language requirements and civic knowledge](https://migri.fi/en/information-on-finnish-citizenship)
+- [Finnish National Agency for Education practice and topics](https://www.oph.fi/en/education-and-qualifications/yki-test)
+- [Test levels and calendar](https://www.oph.fi/en/education-and-qualifications/selecting-right-yki-test-test-days)
+- [Official registration and fees](https://www.oph.fi/en/education-and-qualifications/registering-yki-test)
+- [University of Jyväskylä digital YKI guidance](https://ykitesti.solki.jyu.fi/fi/tutustu-testiin/testifin)
+- [Suomi.fi state bodies](https://www.suomi.fi/citizen/rights-and-participation-in-society/legal-and-consumer-protection/guide/how-finlands-public-administration-works/highest-state-bodies)
+- [InfoFinland elections](https://infofinland.fi/fi/information-about-finland/elections-and-voting-in-finland), [rights](https://infofinland.fi/en/information-about-finland/legislation-and-rights) and [history](https://infofinland.fi/en/information-about-finland/finnish-history)
+
+
+## Learning resources
+
+- [Suomi Taskussa](https://suomitaskussa.eu/englanniksi/), [Yle beginner lessons](https://areena.yle.fi/1-3882033), [Finnish news in easy language](https://areena.yle.fi/1-50309762), [Yle B1](https://yle.fi/a/74-20082612) and [Uusi kielemme](https://uusikielemme.fi/)
+- [Spaced language practice](https://doi.org/10.1111/lang.12479), [oral feedback](https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/abs/oral-feedback-in-classroom-sla/4999EE1C8379B2BF026B148EAF373CA1) and [repeated oral tasks](https://www.sciencedirect.com/science/article/pii/S0346251X25002787)
+
+The algorithms, practice thresholds and schedules are design choices. Always recheck time-sensitive official information before applying.

@@ -1,0 +1,51 @@
+# macOS and local editor files
+.DS_Store
+._*
+__MACOSX/
+.idea/
+.vscode/
+*.swp
+*~
+
+# Local settings, dependencies and test output
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+node_modules/
+coverage/
+*.log
+
+# Keep exported study data and voice recordings private
+Puhutaan-*.json
+Puhutaan-*.m4a
+Puhutaan-*.webm
+Puhutaan-*.ogg
+backups/
+recordings/
+
+# Local release archives
+*.zip
+*.tar.gz
+
+# Personal handoffs and raw data must stay outside the public tree
+private/
+private-*/
+Puhutaan-Private*/
+LEARNER.md
+NEXT-CHAT.txt
+Puhutaan-Research.md
+*.m4a
+*.ogg
+*.webm
+*.wav
+*.mp3
+*.json
+*.pem
+*.key
+_site/
+playwright-report/
+test-results/
+# dist/ is the source. Keep it and the standalone HTML tracked.

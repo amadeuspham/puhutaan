@@ -1,0 +1,100 @@
+'use strict';
+const key='puhutaanFI-v2',oldKey='puhutaanFI-v1',snapKey=key+'-undo';
+const empty=()=>({unit:route[0],h:5,done:{},fields:{},deck:{},mine:[],logs:[],path:0,events:[],papers:[],archive:{},backed:0});
+let s=empty(),page=0,task=-1,tick,queue=[],cardShown=false,toastTimer,loadFailed=false;
+const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,11);
+const stamp=n=>new Date(n).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const head=(k,t,desc='')=>`<div class="intro"><span class="eyebrow">${k}</span><h1>${t}</h1>${desc?'<p>'+desc+'</p>':''}</div>`;
+const percent=(n,d)=>d?Math.round(100*n/d)+'%':'—';
+const meter=(n,d)=>`<div class="meter"><div style="width:${d?Math.min(100,n*100/d):0}%"></div></div>`;
+const tile=(n,l)=>`<div class="card"><span class="big">${n}</span><small>${l}</small></div>`;
+const unitPicker=()=>`<select aria-label="Practice unit" onchange="s.unit=Number(this.value);go(5)">${route.map(i=>`<option value="${i}" ${s.unit===i?'selected':''}>${no(i)} · ${units[i].title}</option>`).join('')}</select>`;
+function toast(x){let el=$('toast');el.hidden=false;el.textContent=x;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,4100)}
+function save(){
+ try{if(loadFailed)throw Error();localStorage.setItem(key,JSON.stringify(s));$('storage').textContent='Saved on this device · Transfer a backup in Data to study elsewhere.';return true}
+ catch{$('storage').textContent='Session only. Export your progress before closing.';toast('Storage unavailable or full. Export your work in Data.');return false}
+}
+function record(kind,code,ok,extra={}){s.events.push({id:uid(),ts:Date.now(),day:today(),unit:s.unit,kind,code,ok,...extra});save()}
+const nav=[[0,'Today'],[1,'Learn'],[5,'Practice'],[2,'Review'],[6,'Exams'],[3,'Progress'],[4,'Civics'],[7,'Data']];
+function go(p,t=-1){
+ if(typeof currentRec!=='undefined'&&currentRec&&!confirm('Stop and save this recording locally before leaving?'))return;
+ stopRec();page=p;task=t;if(p===2)resetQueue();if(p===5){run=null;partnerStage=0}if(p===6)examView='home';
+ render();window.scrollTo(0,0)
+}
+function choose(i){track="";s.openedUnit=true;s.unit=i;go(0)}
+function render(){
+ clearInterval(tick);clearInterval(examTick);stopVoice();if(currentRec)stopRec();
+ const a=page===8?3:page===9?4:page>=10?5:page;
+ $('nav').innerHTML=nav.map(([p,n])=>b(n,'go('+p+')',p===a?'on':'')).join('');
+ $('app').innerHTML=[study,course,recall,progress,civics,practice,examPage,dataPage,check,guide,talkPage,soundPage][page]();
+ attachAudio();if(page===6)armExam();save();showUpgrade()
+}
+function download(file,data,type='application/json'){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function backup(){s.backed=Date.now();save();download('Puhutaan-'+new Date().toISOString().slice(0,10)+'-'+s.backed+'.json',JSON.stringify({format:key,state:s}));render()}
+const safeId=x=>typeof x==='string'&&/^[a-zA-Z0-9._-]{1,120}$/.test(x)&&!['constructor','prototype','__proto__'].includes(x);
+const objectMap=x=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(safeId);
+const validInt=(x,n)=>Number.isInteger(x)&&x>=0&&x<n;
+function parseData(raw){
+ let d=JSON.parse(raw,(k,v)=>{if(['__proto__','constructor','prototype'].includes(k))throw Error();return v});
+ if(![key,oldKey].includes(d?.format))throw Error();
+ let t=d.state;if(!t||!validInt(t.unit,units.length)||![5,6,7].includes(t.h)||!validInt(t.path,3)||![t.fields,t.done,t.deck].every(objectMap)||!Object.values(t.fields).every(v=>['string','number'].includes(typeof v))||!Object.values(t.done).every(v=>typeof v==='boolean')||!Object.values(t.deck).every(c=>c&&Number.isInteger(c.day)&&Number.isInteger(c.i)&&[c.ease,c.seen,c.misses,c.gap,c.time].every(v=>v==null||Number.isFinite(v)))||!Array.isArray(t.mine)||!t.mine.every(row=>Array.isArray(row)&&row.length===2&&row.every(v=>typeof v==='string'))||!Array.isArray(t.logs)||!t.logs.every(l=>l&&validInt(l.unit,units.length)&&validInt(l.path,3)&&[1,2,3].includes(l.kind)&&Array.isArray(l.a)&&l.a.length===4&&l.a.every(y=>validInt(y,4))))throw Error();
+ if(d.format===oldKey)t={...empty(),...t,events:[],papers:[],archive:{},backed:0};
+ if(!objectMap(t.archive)||!Object.values(t.archive).every(v=>Array.isArray(v)&&v.every(x=>typeof x==='string'))||!Array.isArray(t.events)||!t.events.every(x=>x&&safeId(x.id)&&typeof x.kind==='string'&&typeof x.code==='string'&&Number.isFinite(x.ts)&&Number.isInteger(x.day)&&validInt(x.unit,units.length)&&typeof x.ok==='boolean')||!Array.isArray(t.papers)||!t.papers.every(validPaper))throw Error();
+ return t
+}
+const ident=x=>x.id||JSON.stringify(x);
+function merge(a,b){
+ let t=JSON.parse(JSON.stringify(a)), unique=(x,y)=>Array.from(new Map([...y,...x].map(v=>[ident(v),v])).values());
+ t.events=unique(a.events,b.events).sort((x,y)=>x.ts-y.ts);t.logs=unique(a.logs,b.logs).sort((x,y)=>(y.ts||0)-(x.ts||0));
+ for(const [k,v] of Object.entries(b.done))t.done[k]=!!(v||a.done[k]);
+ for(const [k,v] of Object.entries(b.archive))t.archive[k]=Array.from(new Set([...(t.archive[k]||[]),...v]));
+ for(const [k,v] of Object.entries(b.fields)){
+ if(t.fields[k]&&v&&v!==t.fields[k]) t.archive[k]=Array.from(new Set([...(t.archive[k]||[]),String(v)]));else if(!t.fields[k])t.fields[k]=v
+ }
+ const remap={};b.mine.forEach((v,i)=>{let ix=t.mine.findIndex(x=>x[0]===v[0]&&x[1]===v[1]);if(ix<0)ix=t.mine.push(v)-1;remap['p'+i]='p'+ix});
+ for(let [k,v] of Object.entries(b.deck)){k=remap[k]||k;const own=t.deck[k];if(!own||(v.time||0)>(own.time||0)||(!v.time&&!own.time&&v.day<own.day))t.deck[k]=v}
+ for(let p of b.papers){
+ let old=t.papers.find(x=>x.id===p.id);
+ if(!old)t.papers.push({...p});else if(JSON.stringify({...old,assisted:true})===JSON.stringify({...p,assisted:true})){
+ old.assisted=!!(old.assisted||p.assisted)
+ }else{
+ let keep=(p.changed||0)>(old.changed||0)?p:old, other=keep===p?old:p;
+ if(!t.papers.some(x=>x.copyOf===other.id&&x.changed===other.changed))t.papers.push({...other,id:uid(),copyOf:other.id,assisted:true,archived:true});
+ t.papers[t.papers.indexOf(old)]={...keep,assisted:!!(old.assisted||p.assisted)}
+ }}
+ t.papers.sort((x,y)=>y.ts-x.ts);
+ // Two devices can both start the same unopened paper before exchanging a backup.
+ // Only the earliest attempt can supply fresh evidence.
+ const opened=new Set();
+ for(const paper of [...t.papers].reverse()){
+  if(paper.archived)continue;
+  if(opened.has(paper.index))paper.assisted=true;
+  opened.add(paper.index)
+ }
+ t.checked=!!(a.checked||b.checked);return t
+}
+async function restore(f){if(!f)return;
+ try{const t=parseData(await f.text()),n=s.events.length+s.logs.length+s.papers.length+s.mine.length+Object.keys(s.fields).length+Object.keys(s.done).length+Object.keys(s.deck).length;
+ if(!confirm('Import '+t.events.length+' activity records, '+t.logs.length+' check-ins and '+t.papers.length+' exams? '+(n?'Local settings and existing text take priority. Other drafts are kept in Data.':'Your saved unit and settings will be restored.')))return;
+ let next=n?merge(s,t):t;localStorage.setItem(snapKey,JSON.stringify(s));localStorage.setItem(key,JSON.stringify(next));s=next;loadFailed=false;go(7);toast('Progress imported. Your previous state is recoverable.')
+ }catch{$('importerr').textContent='Import failed. Check the file format and available browser storage. Your current progress was kept.'}finally{if($('importFile'))$('importFile').value=''}}
+function rollback(){if(confirm('Restore the state from before the last import? Export any newer work first.')){try{let previous=parseData(JSON.stringify({format:key,state:JSON.parse(localStorage.getItem(snapKey))}));localStorage.setItem(key,JSON.stringify(previous));s=previous;localStorage.removeItem(snapKey);go(7)}catch{toast('No usable recovery copy was found.')}}}
+function dataPage(){
+ let undo=false;try{undo=!!localStorage.getItem(snapKey)}catch{}
+ return head('Puhutaan 2.4.0','Your data','Keep a backup before clearing site data, installing the app or changing accounts.')+`<div class="grid"><article><section class="card"><h2>Move between devices</h2><p>Export from your last device, transfer the JSON through AirDrop or Files and import here. Repeat when switching back. There is no automatic cloud sync.</p><p>${s.events.length} activity records · ${s.logs.length} check-ins · ${s.papers.length} exams</p>${b('Export progress','backup()')}<p class="muted">Last export requested · ${s.backed?stamp(s.backed):'None yet'}</p><hr><label>Import progress (.json)<input id="importFile" type="file" accept="application/json,.json" onchange="restore(this.files[0])"></label><p role="status" id="importerr"></p><p>If you’ve already studied here, you’ll keep your current unit and settings. The app combines completed tasks and uses the latest card reviews.</p>${undo?b('Undo last import','rollback()','line'):''}</section>
+ ${Object.keys(s.archive).length?more('Other versions of your answers',Object.entries(s.archive).map(([k,a])=>'<p><b>'+E(k)+'</b></p>'+a.map(x=>'<p class="wrap">'+E(x)+'</p>').join('')).join('')):''}
+ <section class="card"><h2>Recordings</h2><p>Your backup includes written answers and ratings. Download any recordings you want to keep separately.</p><div id="audioList"></div></section></article>
+ <aside><div class="card mint"><h2>Your study plan</h2><p>${goalLabel()} · ${s.h} h/week · ${localPlan.partner==='solo'?'Solo':'With a partner'}</p>${b('Edit study plan','editPlan()','soft')}<h3>Use the app offline</h3><p>No account needed. On iPhone, open the site in Safari and choose Share, then Add to Home Screen. On Mac, use Safari’s Add to Dock or open the standalone HTML.</p><p>Open the installed app online once. Export your progress before switching devices. Your name, goal and partner preference stay in this browser.</p><p id="cacheNote">${E(cacheStatus)}</p></div><div class="card"><h2>Audio check</h2>${voiceButton('Hei! Kuuluuko hyvin?')}<p class="muted">Uses an installed Finnish voice. If none is available, use the partner scripts. Microphone access requires permission. Headphones help keep prompts out of your answers.</p>${recorder('test')}</div>${b('Study guide & resources','go(9)','line')}</aside></div>`
+}
+let cacheStatus='Connect once to cache the built-in lessons. External resources always need internet.';
+function cacheLabel(x){cacheStatus=x;for(let k of ['offline','cacheNote'])if($(k))$(k).textContent=x}
+function init(){
+ try{const raw=localStorage.getItem(key),old=localStorage.getItem(oldKey);if(raw||old)s=parseData(JSON.stringify({format:raw?key:oldKey,state:JSON.parse(raw||old)}));
+ if(s.unit===0&&!s.checked&&!s.events.length&&!s.logs.length&&!s.papers.length&&!s.mine.length&&!Object.keys(s.done).length&&!Object.keys(s.fields).length&&!Object.keys(s.deck).length&&!s.openedUnit)s.unit=route[0]}catch{loadFailed=true}
+ render();if(location.protocol==='file:')cacheLabel('Standalone edition · Built-in content is offline. External links need internet.');
+ else if(location.protocol==='http:'&&!['localhost','127.0.0.1'].includes(location.hostname))cacheLabel('Home Wi-Fi · Keep the Mac helper running to reload. Use a partner or Voice Memos for speaking.');
+ else if('serviceWorker' in navigator)registerLessons()
+ else cacheLabel('This browser does not support offline caching.')
+ if(!localPlan.ready && typeof $('plan').showModal==='function')editPlan()
+}
+init();

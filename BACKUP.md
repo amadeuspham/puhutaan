@@ -1,0 +1,16 @@
+# Save and transfer your work
+
+Start studying immediately. You only need these steps after you have work to keep.
+
+1. In Data choose Export progress. Confirm you have a Puhutaan JSON file in Files or Downloads. The displayed date records the export request. Keep a weekly copy somewhere private.
+2. If switching devices, AirDrop that file to the other device. Open Puhutaan and choose Data → Import progress. Check a written answer, a card and the exam list before continuing. Repeat in reverse when switching back. There is no automatic cloud sync.
+3. Save recordings separately in Data. They stay local to the original browser and are excluded from JSON. Downloaded clips can be replayed as files.
+4. Finish a timed exam on one device. Timers continue if you leave. Always bring your latest backup to another device before opening an unseen exam.
+
+## If both devices already contain work
+
+Export both before combining. Completed tasks combine. The receiving device keeps its active unit, settings and conflicting text. Other text versions are kept in Data. Review schedules prioritise the latest timestamp. Undo last import restores the previous receiving-device snapshot, so save any more recent answers first.
+
+## Missing progress
+
+Check whether you changed browser profile, file location, network address, site or Home Screen copy. Try the original one and export any work you find. Browser data can be evicted. Avoid private browsing and keep a copy of the JSON. Backups contain personal text. You can develop from the source ZIP without sharing an answer file.
