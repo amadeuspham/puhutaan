@@ -13,7 +13,7 @@ node portability.cjs
 python3 -B check_phone.py
 ```
 
-Open Puhutaan-v2.5.0.html in a browser to inspect the portable version. For local PWA development serve dist at localhost from a loopback-only static server. Use an HTTPS origin on the phone for recording and installation. Preserve the relative file paths, JavaScript MIME types, manifest and service-worker scope. Do not serve the archive root.
+Open Puhutaan-v2.5.1.html in a browser to inspect the portable version. For local PWA development serve dist at localhost from a loopback-only static server. Use an HTTPS origin on the phone for recording and installation. Preserve the relative file paths, JavaScript MIME types, manifest and service-worker scope. Do not serve the archive root.
 
 ## Source map
 

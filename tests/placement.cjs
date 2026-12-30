@@ -90,3 +90,32 @@ for(const view of [run,loaded,source,resumed]){
 const quizProfile=boot({[key]:JSON.stringify({...original,logs:[],checked:false})});
 assert.match(quizProfile("$('app').innerHTML"),/Your eight answers are saved/);
 console.log('PASS · return to Today across saved profiles and quiz-only resume');
+
+// Exercise the actual menu values, download payload and import handler.
+(async()=>{
+ for(const [pref,want] of [2,2,0,1,2].entries()){
+  const x=boot();
+  x("s.fields={pref:'"+pref+"',level:'1',skill0:'4',skill1:'1',skill2:'4',skill3:'1'};score();download=(name,text)=>{window.file=text};backup()");
+  assert.equal(x('s.path'),want);
+  const memory={},y=boot(memory);
+  const restoreText=text=>y('restore({text:async()=>'+JSON.stringify(text)+'})');
+  await restoreText(x('window.file'));await restoreText(x('window.file'));
+  const z=boot(memory);assert.equal(z('s.logs.length'),1);assert.equal(z('s.logs[0].path'),want);assert.equal(z('s.path'),want);
+  const legacy=JSON.parse(x('window.file'));delete legacy.state.focusVersion;
+  legacy.state.path=legacy.state.logs[0].path=pref?pref-1:2;
+  const old=boot({[key]:JSON.stringify(legacy.state)});
+  assert.equal(old('loadFailed'),false);assert.equal(old('s.path'),want);
+  assert.equal(old('s.logs[0].path'),want);
+  const other=boot();
+  await other('restore({text:async()=>'+JSON.stringify('\uFEFF'+JSON.stringify(legacy))+'})');
+  assert.equal(other('s.path'),want);assert.equal(other('s.logs[0].path'),want);
+ }
+ const fail=boot();
+ await fail("restore({text:async()=>'{bad'})");
+ assert.match(fail("$('importerr').textContent"),/incomplete/);
+ await fail("restore({text:async()=>{throw Error()}})");
+ assert.match(fail("$('importerr').textContent"),/open the file/);
+ await fail("localStorage.setItem=()=>{throw {name:'QuotaExceededError'}};restore({text:async()=>JSON.stringify({format:key,state:{...empty(),h:7}})})");
+ assert.match(fail("$('importerr').textContent"),/enough room/);assert.equal(fail('s.h'),5);
+ console.log('PASS · all focus options, legacy recovery, duplicate import, file errors and storage limits')
+})().catch(err=>{console.error(err);process.exitCode=1});

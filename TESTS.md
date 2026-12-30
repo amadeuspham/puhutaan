@@ -44,3 +44,5 @@ To verify a deployed version manually, run `node scripts/smoke.cjs https://YOUR-
 ## Saved profiles and tabs
 
 The check script runs tests/placement.cjs with synthetic saves. It checks recovery, preserved work, nine destinations, resuming a check and returning to Today. The browser suite opens each tab under a project path, reloads it and returns to Today. It also checks Back and Forward. After deployment scripts/smoke.cjs verifies the build ID on all eight routes.
+
+The placement tests exercise every skill menu choice, including the default and automatic suggestion. They import the generated JSON twice, reload the saved state and check the skill pair. Separate cases cover earlier menu values, unreadable files, invalid JSON and storage limits.

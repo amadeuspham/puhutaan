@@ -18,3 +18,7 @@ Check whether you changed browser profile, file location, network address, site 
 ## Your previous level check
 
 Export your progress before updating if the app shows your work. If it looks empty unexpectedly, leave site data intact and avoid importing an empty backup. Close all copies and reopen the same app online after deployment. The app can repair earlier starter or civics answers missing a unit number. A copy of the previous save is available under **Data → Download earlier backup** when the app has made one. Store any downloaded copies outside the repository. Deleted browser data requires a separate backup.
+
+## If import stops before confirmation
+
+Choose the JSON saved by **Export progress**. If your device only has a cloud placeholder, download the file first. Older backups that used **Speaking + writing** are repaired as they open. If the check-in is already visible in Progress, you can keep studying without importing it again. Keep your original file until you have checked the saved ratings after reopening the app.

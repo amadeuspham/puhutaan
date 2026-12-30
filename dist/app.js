@@ -1,6 +1,6 @@
 'use strict';
 const key='puhutaanFI-v2',oldKey='puhutaanFI-v1',snapKey=key+'-undo';
-const empty=()=>({unit:route[0],h:5,done:{},fields:{},deck:{},mine:[],logs:[],path:0,events:[],papers:[],archive:{},backed:0});
+const empty=()=>({focusVersion:1,unit:route[0],h:5,done:{},fields:{},deck:{},mine:[],logs:[],path:0,events:[],papers:[],archive:{},backed:0});
 const beforeRoute=key+'-before-placement';
 let restoreWarning='';
 function keepOriginal(raw){
@@ -101,10 +101,23 @@ function backup(){if(loadFailed){const raw=localStorage.getItem(key);if(raw)down
 const safeId=x=>typeof x==='string'&&/^[a-zA-Z0-9._-]{1,120}$/.test(x)&&!['constructor','prototype','__proto__'].includes(x);
 const objectMap=x=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(safeId);
 const validInt=(x,n)=>Number.isInteger(x)&&x>=0&&x<n;
+// Old check-ins counted the suggestion as a fourth pair. Only the latest
+// check-in has a saved menu choice. Keep ambiguous older valid pairs intact.
+function repairFocus(t){
+ if(!t||t.focusVersion!=null||!Array.isArray(t.logs))return;
+ const last=t.logs[0],pick=Number(t.fields?.pref);
+ if(last&&t.path===last.path&&last.path===pick-1&&validInt(last.path,3)){
+  const chosen=pick===1?last.suggested:pick-2;
+  if(validInt(chosen,3))last.path=t.path=chosen
+ }
+ for(const log of t.logs)if(log?.path===3)log.path=2;
+ if(t.path===3)t.path=2;
+ t.focusVersion=1
+}
 function parseData(raw){
- let d=JSON.parse(raw,(k,v)=>{if(['__proto__','constructor','prototype'].includes(k))throw Error();return v});
+ let d=JSON.parse(raw.replace(/^\uFEFF/,''),(k,v)=>{if(['__proto__','constructor','prototype'].includes(k))throw Error();return v});
  if(![key,oldKey].includes(d?.format))throw Error();
- let t=d.state;if(!t||!validInt(t.unit,units.length)||![5,6,7].includes(t.h)||!validInt(t.path,3)||![t.fields,t.done,t.deck].every(objectMap)||!Object.values(t.fields).every(v=>['string','number'].includes(typeof v))||!Object.values(t.done).every(v=>typeof v==='boolean')||!Object.values(t.deck).every(c=>c&&Number.isInteger(c.day)&&Number.isInteger(c.i)&&[c.ease,c.seen,c.misses,c.gap,c.time].every(v=>v==null||Number.isFinite(v)))||!Array.isArray(t.mine)||!t.mine.every(row=>Array.isArray(row)&&row.length===2&&row.every(v=>typeof v==='string'))||!Array.isArray(t.logs)||!t.logs.every(l=>l&&validInt(l.unit,units.length)&&validInt(l.path,3)&&[1,2,3].includes(l.kind)&&Array.isArray(l.a)&&l.a.length===4&&l.a.every(y=>validInt(y,4))))throw Error();
+ let t=d.state;repairFocus(t);if(!t||!validInt(t.unit,units.length)||![5,6,7].includes(t.h)||!validInt(t.path,3)||![t.fields,t.done,t.deck].every(objectMap)||!Object.values(t.fields).every(v=>['string','number'].includes(typeof v))||!Object.values(t.done).every(v=>typeof v==='boolean')||!Object.values(t.deck).every(c=>c&&Number.isInteger(c.day)&&Number.isInteger(c.i)&&[c.ease,c.seen,c.misses,c.gap,c.time].every(v=>v==null||Number.isFinite(v)))||!Array.isArray(t.mine)||!t.mine.every(row=>Array.isArray(row)&&row.length===2&&row.every(v=>typeof v==='string'))||!Array.isArray(t.logs)||!t.logs.every(l=>l&&validInt(l.unit,units.length)&&validInt(l.path,3)&&[1,2,3].includes(l.kind)&&Array.isArray(l.a)&&l.a.length===4&&l.a.every(y=>validInt(y,4))))throw Error();
  if(d.format===oldKey)t={...empty(),...t,events:[],papers:[],archive:{},backed:0};
  // Older starter and civics questions had no unit. Only repair those known events.
  if(Array.isArray(t.events))for(const e of t.events){
@@ -150,15 +163,37 @@ function merge(a,b){
  return t
 }
 async function restore(f){if(!f)return;
- try{const t=parseData(await f.text()),n=Number(!!s.routeDraft||!!s.openedUnit)+s.events.length+s.logs.length+s.papers.length+s.mine.length+Object.keys(s.fields).length+Object.keys(s.done).length+Object.keys(s.deck).length;
+ let stage='read';
+ try{
+ const raw=await f.text();
+ stage='format';
+ const t=parseData(raw),n=Number(!!s.routeDraft||!!s.openedUnit)+s.events.length+s.logs.length+s.papers.length+s.mine.length+Object.keys(s.fields).length+Object.keys(s.done).length+Object.keys(s.deck).length;
  if(loadFailed){toast('Keep this browser intact. Import into another browser first.');return}
  if(!confirm('Import '+t.events.length+' activity records, '+t.logs.length+' check-ins and '+t.papers.length+' exams? '+(n?'Local settings and existing text take priority. Other drafts are kept in Data.':'Your saved unit and settings will be restored.')))return;
- let next=n?merge(s,t):t;localStorage.setItem(snapKey,JSON.stringify(s));localStorage.setItem(key,JSON.stringify(next));s=next;loadFailed=false;applyStarter();go(7);toast('Progress imported. Your previous state is recoverable.')
- }catch{$('importerr').textContent='Import failed. Check the file format and available browser storage. Your current progress was kept.'}finally{if($('importFile'))$('importFile').value=''}}
+ stage='merge';
+ const next=n?merge(s,t):t;
+ const encoded=JSON.stringify(next);
+ parseData(JSON.stringify({format:key,state:next}));
+ if(encoded===JSON.stringify(s)){toast('This progress is already here.');return}
+ stage='storage';
+ localStorage.setItem(snapKey,JSON.stringify(s));localStorage.setItem(key,encoded);
+ stage='display';
+ s=next;loadFailed=false;applyStarter();go(7);toast('Progress imported. Your previous state is recoverable.')
+ }catch(error){
+ const message={
+  read:'Couldn’t open the file. Download it to this device and choose it again.',
+  format:error instanceof SyntaxError?'The JSON looks incomplete. Try a fresh copy of the file.':'This file doesn’t match a Puhutaan progress backup. Choose the JSON from Export progress.',
+  merge:'Couldn’t combine these records. Keep both backups and try importing in a separate browser.',
+  storage:error.name==='QuotaExceededError'?'There isn’t enough room to save both copies. Keep your backup and try another browser.':'This browser blocked saving. Try a regular browser window with site storage enabled.',
+  display:'Your progress was imported. Reopen the app to see it.'
+ }[stage];
+ const note=message+(stage==='display'?'':' Your current progress was kept.');
+ if($('importerr'))$('importerr').textContent=note;else toast(note)
+ }finally{if($('importFile'))$('importFile').value=''}}
 function rollback(){if(loadFailed)return;if(confirm('Restore the state from before the last import? Export any newer work first.')){try{let previous=parseData(JSON.stringify({format:key,state:JSON.parse(localStorage.getItem(snapKey))}));localStorage.setItem(key,JSON.stringify(previous));s=previous;localStorage.removeItem(snapKey);go(7)}catch{toast('No usable recovery copy was found.')}}}
 function dataPage(){
  let undo=false;try{undo=!!localStorage.getItem(snapKey)}catch{}
- return head('Puhutaan 2.5.0','Your data','Keep a backup before clearing site data, installing the app or changing accounts.')+`<div class="grid"><article><section class="card"><h2>Move between devices</h2><p>Export from your last device, transfer the JSON through AirDrop or Files and import here. Repeat when switching back. There is no automatic cloud sync.</p><p>${s.events.length} activity records · ${s.logs.length} check-ins · ${s.papers.length} exams</p>${b('Export progress','backup()')}<p class="muted">Last export requested · ${s.backed?stamp(s.backed):'None yet'}</p>${recoveryButton()}<hr><label>Import progress (.json)<input id="importFile" type="file" accept="application/json,.json" onchange="restore(this.files[0])"></label><p role="status" id="importerr"></p><p>If you’ve already studied here, you’ll keep your current unit and settings. The app combines completed tasks and uses the latest card reviews.</p>${undo?b('Undo last import','rollback()','line'):''}</section>
+ return head('Puhutaan 2.5.1','Your data','Keep a backup before clearing site data, installing the app or changing accounts.')+`<div class="grid"><article><section class="card"><h2>Move between devices</h2><p>Export from your last device, transfer the JSON through AirDrop or Files and import here. Repeat when switching back. There is no automatic cloud sync.</p><p>${s.events.length} activity records · ${s.logs.length} check-ins · ${s.papers.length} exams</p>${b('Export progress','backup()')}<p class="muted">Last export requested · ${s.backed?stamp(s.backed):'None yet'}</p>${recoveryButton()}<hr><label>Import progress (.json)<input id="importFile" type="file" accept="application/json,.json" onchange="restore(this.files[0])"></label><p role="status" id="importerr"></p><p>If you’ve already studied here, you’ll keep your current unit and settings. The app combines completed tasks and uses the latest card reviews.</p>${undo?b('Undo last import','rollback()','line'):''}</section>
  ${Object.keys(s.archive).length?more('Other versions of your answers',Object.entries(s.archive).map(([k,a])=>'<p><b>'+E(k)+'</b></p>'+a.map(x=>'<p class="wrap">'+E(x)+'</p>').join('')).join('')):''}
  <section class="card"><h2>Recordings</h2><p>Your backup includes written answers and ratings. Download any recordings you want to keep separately.</p><div id="audioList"></div></section></article>
  <aside><div class="card mint"><h2>Your study plan</h2><p>${goalLabel()} · ${s.h} h/week · ${localPlan.partner==='solo'?'Solo':'With a partner'}</p>${b('Edit study plan','editPlan()','soft')}<h3>Use the app offline</h3><p>No account needed. On iPhone, open the site in Safari and choose Share, then Add to Home Screen. On Mac, use Safari’s Add to Dock or open the standalone HTML.</p><p>Open the installed app online once. Export your progress before switching devices. Your name, goal and partner preference stay in this browser.</p><p id="cacheNote">${E(cacheStatus)}</p></div><div class="card"><h2>Audio check</h2>${voiceButton('Hei! Kuuluuko hyvin?')}<p class="muted">Uses an installed Finnish voice. If none is available, use the partner scripts. Microphone access requires permission. Headphones help keep prompts out of your answers.</p>${recorder('test')}</div>${b('Study guide & resources','go(9)','line')}</aside></div>`
@@ -167,7 +202,7 @@ let cacheStatus='Connect once to cache the built-in lessons. External resources 
 function cacheLabel(x){cacheStatus=x;for(let k of ['offline','cacheNote'])if($(k))$(k).textContent=x}
 function init(){
  try{const raw=localStorage.getItem(key),old=localStorage.getItem(oldKey);if(raw||old)s=parseData(JSON.stringify({format:raw?key:oldKey,state:JSON.parse(raw||old)}));
- if(raw&&!s.routeVersion){
+ if(raw&&(!s.routeVersion||!JSON.parse(raw).focusVersion)){
    try{keepOriginal(raw)}catch{loadFailed=true;restoreWarning='Could not save an earlier copy. Free some space and reopen this page.'}
   }
   if(!loadFailed){s.routeVersion=1;applyStarter()}

@@ -6,7 +6,7 @@ Practise Finnish in 40 units from A1 to B1. Listen to everyday speech, work on b
 
 ## Run on your Mac
 
-Open `Puhutaan-v2.5.0.html` in a browser to use the standalone app. For the installable version, use Node.js 22+ and Python 3.9+ from the project root.
+Open `Puhutaan-v2.5.1.html` in a browser to use the standalone app. For the installable version, use Node.js 22+ and Python 3.9+ from the project root.
 
 ```sh
 sh scripts/check.sh
